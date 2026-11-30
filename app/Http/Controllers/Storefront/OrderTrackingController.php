@@ -19,20 +19,43 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class OrderTrackingController extends Controller
 {
+    public function lookup(
+        Request $request,
+        OrderContract $orders,
+    ): RedirectResponse {
+        $rawReference = $request->query('reference');
+        $reference = is_string($rawReference) ? trim($rawReference) : '';
+
+        if ($reference === '') {
+            return back()->with('toast_error', __('storefront.orders.lookup_empty'));
+        }
+
+        $order = $orders->findOrderByReference($reference);
+
+        if ($order === null) {
+            return back()->with('toast_error', __('storefront.orders.lookup_not_found', ['ref' => $reference]));
+        }
+
+        return redirect()->route('storefront.orders.show', ['id' => $order->id]);
+    }
+
     public function show(
         string $id,
         Request $request,
         OrderContract $orders,
         PaymentContract $payments,
         ShippingContract $shipping,
-    ): View {
+    ): View|RedirectResponse {
         $order = $orders->findOrderById($id);
 
         if ($order === null) {
             throw new NotFoundHttpException('Order not found.');
         }
 
-        $this->authorizeOrderViewer($order->userId, $request);
+        $guestRedirect = $this->authorizeOrderViewer($order->userId, $request);
+        if ($guestRedirect !== null) {
+            return $guestRedirect;
+        }
 
         return view('storefront.orders.show', [
             'order' => $order,
@@ -54,7 +77,10 @@ class OrderTrackingController extends Controller
             throw new NotFoundHttpException('Order not found.');
         }
 
-        $this->authorizeOrderViewer($order->userId, $request);
+        $guestRedirect = $this->authorizeOrderViewer($order->userId, $request);
+        if ($guestRedirect !== null) {
+            return $guestRedirect;
+        }
 
         try {
             $payments->simulateFawaterakWebhookPayment($order->id);
@@ -80,7 +106,10 @@ class OrderTrackingController extends Controller
             throw new NotFoundHttpException('Order not found.');
         }
 
-        $this->authorizeOrderViewer($order->userId, $request);
+        $guestRedirect = $this->authorizeOrderViewer($order->userId, $request);
+        if ($guestRedirect !== null) {
+            return $guestRedirect;
+        }
 
         /** @var array{reason: string} $validated */
         $validated = $request->validated();
@@ -98,17 +127,25 @@ class OrderTrackingController extends Controller
             ->with('toast_success', __('storefront.orders.toast_cancelled'));
     }
 
-    private function authorizeOrderViewer(?int $orderUserId, Request $request): void
+    private function authorizeOrderViewer(?int $orderUserId, Request $request): ?RedirectResponse
     {
         if ($orderUserId === null) {
-            return;
+            return null;
         }
 
         $authId = $request->user()?->getAuthIdentifier();
         $actorUserId = is_numeric($authId) ? (int) $authId : null;
 
+        if ($actorUserId === null) {
+            return redirect()
+                ->guest(route('storefront.auth.login'))
+                ->with('toast_error', __('storefront.auth.login_required_order'));
+        }
+
         if ($actorUserId !== $orderUserId) {
             throw new AccessDeniedHttpException('You are not authorized to access this order.');
         }
+
+        return null;
     }
 }

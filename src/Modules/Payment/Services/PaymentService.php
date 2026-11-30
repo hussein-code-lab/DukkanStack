@@ -41,6 +41,34 @@ final readonly class PaymentService implements PaymentContract
         return $payment !== null ? PaymentDTO::fromModel($payment) : null;
     }
 
+    /**
+     * @param  list<string>  $orderIds
+     * @return array<string, PaymentDTO>
+     */
+    public function getLatestByOrderIds(array $orderIds): array
+    {
+        if ($orderIds === []) {
+            return [];
+        }
+
+        $uniqueOrderIds = array_values(array_unique($orderIds));
+
+        $payments = Payment::query()
+            ->whereIn('order_id', $uniqueOrderIds)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $results = [];
+        foreach ($payments as $payment) {
+            if (! isset($results[$payment->order_id])) {
+                $results[$payment->order_id] = PaymentDTO::fromModel($payment);
+            }
+        }
+
+        return $results;
+    }
+
     public function simulateFawaterakWebhookPayment(string $orderId): WebhookResultDTO
     {
         $payment = Payment::query()

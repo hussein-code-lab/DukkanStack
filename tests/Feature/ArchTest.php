@@ -40,6 +40,7 @@ $allInternalActionNamespaces = array_map(
 arch('Filament admin layer never bypasses contracts to call internal module write actions')
     ->expect('App\Filament')
     ->not->toUse([
+        'DukkanStack\Modules\Identity\Actions',
         'DukkanStack\Modules\Inventory\Actions',
         'DukkanStack\Modules\Order\Actions',
         'DukkanStack\Modules\Shipping\Actions',
@@ -47,8 +48,8 @@ arch('Filament admin layer never bypasses contracts to call internal module writ
         'DukkanStack\Modules\Cart\Actions',
     ]);
 
-arch('Storefront web controllers never import Eloquent models, DB facade, or internal module actions')
-    ->expect('App\Http\Controllers\Storefront')
+arch('Storefront web controllers and support services never import Eloquent models, DB facade, or internal module actions')
+    ->expect(['App\Http\Controllers\Storefront', 'App\Support'])
     ->not->toUse([
         ...$allModelNamespaces,
         ...$allInternalActionNamespaces,

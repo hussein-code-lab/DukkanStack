@@ -9,6 +9,7 @@ use DukkanStack\Modules\Cart\Actions\ApplyCouponToCartAction;
 use DukkanStack\Modules\Cart\Actions\ClearCartAction;
 use DukkanStack\Modules\Cart\Actions\ConsumeCouponAction;
 use DukkanStack\Modules\Cart\Actions\GetCartAction;
+use DukkanStack\Modules\Cart\Actions\MergeGuestCartAction;
 use DukkanStack\Modules\Cart\Actions\RemoveItemFromCartAction;
 use DukkanStack\Modules\Cart\Actions\UpdateCartItemQuantityAction;
 use DukkanStack\Modules\Cart\Contracts\CartContract;
@@ -32,6 +33,7 @@ final readonly class CartService implements CartContract
         private ApplyCouponToCartAction $applyCouponAction,
         private ClearCartAction $clearCartAction,
         private ConsumeCouponAction $consumeCouponAction,
+        private MergeGuestCartAction $mergeGuestCartAction,
     ) {}
 
     public function getCartSummary(string $cartId): CartSummaryDTO
@@ -97,5 +99,10 @@ final readonly class CartService implements CartContract
     public function clearCart(string $cartId): void
     {
         $this->clearCartAction->handle($cartId);
+    }
+
+    public function mergeGuestCartIntoUser(?string $guestToken, int $userId): CartSummaryDTO
+    {
+        return $this->mergeGuestCartAction->handle($guestToken, $userId);
     }
 }

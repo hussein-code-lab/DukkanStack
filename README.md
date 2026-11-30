@@ -137,6 +137,8 @@ DukkanStack ships a responsive, minimalist **Blade + Tailwind CSS v4 + Alpine.js
   - `/products/{slug}`: Instant **Alpine.js** variant switcher dynamically updating SKU, formatted `Money` price, attribute pills, and stock count without page reloads.
   - `/cart` & Slide-Over Bag Drawer: RTL/LTR-aware session-persisted guest/user cart with free-shipping progress bar, coupon redemption (`WELCOME10`, `SAVE50`), and full 4-stage Pricing Pipeline breakdown.
   - `/checkout` & `/orders/{id}`: Validated Egyptian address checkout (`cod` or `fawaterak`), visual **Order State Machine** timeline, 1-click **"Complete Demo Payment"** button executing a real HMAC-SHA256 signed Fawaterak webhook, and state-validated order cancellation.
+  - `/login`, `/register`, `/account`, & `/account/orders`: Zero-model-leakage Customer Authentication (`IdentityContract`) with atomic guest-to-customer cart merging, profile + default Egyptian address pre-fill, and paginated **My Orders** history.
+- **Demo Storefront Customer Login (after `php artisan db:seed`):** `customer@dukkanstack.test` / `password`
 
 ---
 
@@ -148,7 +150,10 @@ DukkanStack includes a **FilamentPHP v5** Admin Operations Panel mounted at `/ad
   - **Catalog:** `CategoryResource` and `ProductResource` (+ `VariantsRelationManager` converting decimal EGP inputs cleanly to/from integer piasters while preserving Redis `CatalogCacheObserver` invalidation).
   - **Inventory:** `StockItemResource` (+ read-only `StockMovementsRelationManager` audit log and transactional **"Restock Inventory"** modal action).
   - **Sales & Fulfillment:** `OrderResource` (+ read-only `OrderItemsRelationManager` and state-machine-gated **"Mark Processing"**, **"Dispatch Shipment"** via Bosta/Aramex, **"Mark Delivered"**, and **"Cancel Order"** actions).
-- **Dashboard KPIs:** `DukkanStackStatsOverview` displaying `Money`-formatted Total Revenue, Active Orders, and Low-Stock SKUs.
+- **Executive Dashboard Widgets (`app/Filament/Widgets/`):**
+  - `DukkanStackStatsOverview`: 6-card (3x2) KPI grid powered by `AdminDashboardAnalytics` (`Confirmed Revenue` + AOV, `Active & Total Orders`, `Low/Out-of-Stock SKUs`, `Active Catalog Size`, `Active Shipments` across Bosta/Aramex, and `Registered Customers`).
+  - `RevenueOrdersChartWidget` & `OrdersByStatusChartWidget`: Interactive 7/14/30-day revenue & volume trend chart (`#0F3D3E` / `#C2410C`) and 6-state `OrderState` distribution doughnut chart.
+  - `LatestOrdersWidget` & `LowStockAlertsWidget`: Latest 5 orders with batch-resolved payment gateways (`PaymentContract::getLatestByOrderIds()`) and a 1-click warehouse restock modal (`InventoryContract::restockStock()`).
 - **Demo Admin Login (after `php artisan db:seed`):** `admin@dukkanstack.test` / `password`
 
 ---

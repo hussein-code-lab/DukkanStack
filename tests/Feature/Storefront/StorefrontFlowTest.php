@@ -208,3 +208,30 @@ test('completes Fawaterak storefront checkout in Arabic RTL, simulates signed HM
     expect(app(OrderContract::class)->findOrderById($orderId)?->status)->toBe(OrderStatus::Cancelled)
         ->and(app(InventoryContract::class)->getStockStatus('ELEC-ANC-SND')->availableQuantity)->toBe(18);
 });
+
+test('resolves Quick Order Lookup by Order Number or UUID and flashes localized error for unknown references', function (): void {
+    $this->seed(DukkanStackDemoSeeder::class);
+
+    // 1. Lookup public Guest Shipped demo order by Order Number -> redirects directly to UUID tracking page
+    $guestLookup = $this->get('/orders/lookup?reference=ord-2026-guest0001');
+    $guestLookup->assertRedirect();
+
+    $guestTargetUrl = (string) $guestLookup->headers->get('Location');
+    expect($guestTargetUrl)->toContain('/orders/');
+    $guestOrderUuid = basename($guestTargetUrl);
+
+    $this->get("/orders/{$guestOrderUuid}")
+        ->assertOk()
+        ->assertSee('ORD-2026-GUEST0001')
+        ->assertSee('ARAMEX-EG-GUEST0001');
+
+    // 2. Lookup directly by Order UUID also resolves cleanly
+    $this->get("/orders/lookup?reference={$guestOrderUuid}")
+        ->assertRedirect("/orders/{$guestOrderUuid}");
+
+    // 3. Unknown reference redirects back with localized toast_error
+    $this->from('/')
+        ->get('/orders/lookup?reference=ORD-NOT-FOUND-999')
+        ->assertRedirect('/')
+        ->assertSessionHas('toast_error');
+});

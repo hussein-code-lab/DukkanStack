@@ -11,10 +11,11 @@ final readonly class CatalogCategoryData
         public string $name,
         public string $slug,
         public ?int $parentId,
+        public int $productsCount = 0,
     ) {}
 
     /**
-     * @return array{id: int, name: string, slug: string, parent_id: int|null}
+     * @return array{id: int, name: string, slug: string, parent_id: int|null, products_count: int}
      */
     public function toArray(): array
     {
@@ -23,11 +24,12 @@ final readonly class CatalogCategoryData
             'name' => $this->name,
             'slug' => $this->slug,
             'parent_id' => $this->parentId,
+            'products_count' => $this->productsCount,
         ];
     }
 
     /**
-     * @param  array{id: int, name: string, slug: string, parent_id: int|null}  $data
+     * @param  array{id: int, name: string, slug: string, parent_id: int|null, products_count?: int}  $data
      */
     public static function fromArray(array $data): self
     {
@@ -36,6 +38,7 @@ final readonly class CatalogCategoryData
             name: $data['name'],
             slug: $data['slug'],
             parentId: $data['parent_id'],
+            productsCount: $data['products_count'] ?? 0,
         );
     }
 }

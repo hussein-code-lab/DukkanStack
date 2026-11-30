@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DukkanStack\Modules\Catalog\Contracts;
 
 use DukkanStack\Modules\Catalog\DTOs\CatalogCategoryData;
+use DukkanStack\Modules\Catalog\DTOs\CatalogMetricsDTO;
 use DukkanStack\Modules\Catalog\DTOs\ProductVariantDTO;
 
 interface CatalogReadContract
@@ -28,4 +29,9 @@ interface CatalogReadContract
      * @return array<string, ProductVariantDTO>
      */
     public function getVariantsBySkus(array $skus): array;
+
+    /**
+     * Retrieve aggregate catalog counts for active products, categories, and SKU variants.
+     */
+    public function getCatalogMetrics(): CatalogMetricsDTO;
 }

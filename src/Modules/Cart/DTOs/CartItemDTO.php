@@ -19,5 +19,6 @@ final readonly class CartItemDTO
         public Money $lineTotal,
         public bool $inStock,
         public int $availableQuantity,
+        public ?string $productImageUrl = null,
     ) {}
 }

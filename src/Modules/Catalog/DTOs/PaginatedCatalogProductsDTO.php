@@ -25,7 +25,7 @@ final readonly class PaginatedCatalogProductsDTO
      *         slug: string,
      *         description: string|null,
      *         image_url: string|null,
-     *         category: array{id: int, name: string, slug: string, parent_id: int|null},
+     *         category: array{id: int, name: string, slug: string, parent_id: int|null, products_count: int},
      *         variants: list<array{
      *             id: int,
      *             sku: string,
@@ -64,7 +64,7 @@ final readonly class PaginatedCatalogProductsDTO
      *         slug: string,
      *         description: string|null,
      *         image_url?: string|null,
-     *         category: array{id: int, name: string, slug: string, parent_id: int|null},
+     *         category: array{id: int, name: string, slug: string, parent_id: int|null, products_count?: int},
      *         variants: list<array{
      *             id: int,
      *             sku: string,

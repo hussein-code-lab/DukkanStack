@@ -45,6 +45,7 @@ final readonly class CalculateBaseSubtotal
                 lineTotal: $lineTotal,
                 inStock: $input->stock->inStock,
                 availableQuantity: $input->stock->availableQuantity,
+                productImageUrl: $input->variant->productImageUrl,
             );
         }
 

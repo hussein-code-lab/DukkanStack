@@ -8,6 +8,28 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-arabic: 'Cairo', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* Bespoke DukkanStack Brand Palette */
+    --color-canvas: #FAFAF9;
+    --color-surface: #FFFFFF;
+    --color-surface-subtle: #F5F5F4;
+    --color-hairline: #E7E5E4;
+    --color-hairline-strong: #D6D3D1;
+
+    --color-ink: #1C1917;
+    --color-ink-muted: #57534E;
+    --color-ink-faint: #78716C;
+
+    --color-brand: #0F3D3E;
+    --color-brand-hover: #0A292A;
+    --color-brand-soft: #165355;
+    --color-brand-tint: #EFF6F6;
+    --color-brand-border: #C5DEDE;
+
+    --color-accent: #C2410C;
+    --color-accent-warm: #D97706;
+    --color-accent-tint: #FFF7ED;
+    --color-accent-border: #FED7AA;
 }
 
 html[dir='rtl'] body {
@@ -16,6 +38,10 @@ html[dir='rtl'] body {
 
 html[dir='ltr'] body {
     font-family: var(--font-sans);
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
 }
 
 [x-cloak] {

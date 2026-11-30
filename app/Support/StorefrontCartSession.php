@@ -35,4 +35,16 @@ final class StorefrontCartSession
             guestToken: $token,
         );
     }
+
+    public function peekGuestToken(Request $request): ?string
+    {
+        $token = $request->session()->get(self::SESSION_KEY);
+
+        return is_string($token) && trim($token) !== '' ? trim($token) : null;
+    }
+
+    public function forgetGuestToken(Request $request): void
+    {
+        $request->session()->forget(self::SESSION_KEY);
+    }
 }

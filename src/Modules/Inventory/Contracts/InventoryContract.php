@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace DukkanStack\Modules\Inventory\Contracts;
 
+use DukkanStack\Modules\Inventory\DTOs\InventoryAlertMetricsDTO;
 use DukkanStack\Modules\Inventory\DTOs\StockStatusDTO;
 
 interface InventoryContract
@@ -73,4 +74,9 @@ interface InventoryContract
         string $referenceType = 'restock',
         ?string $notes = null,
     ): StockStatusDTO;
+
+    /**
+     * Retrieve warehouse low-stock, depleted, and total tracked SKU counts.
+     */
+    public function getInventoryAlertMetrics(): InventoryAlertMetricsDTO;
 }

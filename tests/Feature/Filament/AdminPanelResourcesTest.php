@@ -10,7 +10,12 @@ use App\Filament\Resources\Products\RelationManagers\VariantsRelationManager;
 use App\Filament\Resources\StockItems\Pages\ListStockItems;
 use App\Filament\Resources\StockItems\RelationManagers\StockMovementsRelationManager;
 use App\Filament\Widgets\DukkanStackStatsOverview;
+use App\Filament\Widgets\LatestOrdersWidget;
+use App\Filament\Widgets\LowStockAlertsWidget;
+use App\Filament\Widgets\OrdersByStatusChartWidget;
+use App\Filament\Widgets\RevenueOrdersChartWidget;
 use App\Models\User;
+use Database\Seeders\DukkanStackDemoSeeder;
 use DukkanStack\Modules\Catalog\Models\Category;
 use DukkanStack\Modules\Catalog\Models\Product;
 use DukkanStack\Modules\Catalog\Models\ProductVariant;
@@ -211,8 +216,9 @@ test('enforces state-machine action visibility on ViewOrder and delegates Proces
         ->and(app(InventoryContract::class)->getStockStatus('SKU-ORDER-ADMIN')->availableQuantity)->toBe(8);
 });
 
-test('renders DukkanStackStatsOverview widget localized in Arabic by default and switches cleanly to English', function (): void {
+test('renders 6-card DukkanStackStatsOverview widget localized in Arabic by default and switches cleanly to English', function (): void {
     $admin = User::factory()->admin()->create();
+    User::factory()->count(2)->create(['is_admin' => false]);
     $this->actingAs($admin);
 
     Order::factory()->create(['status' => OrderStatus::Paid, 'total_amount' => 150000]); // 1,500.00 EGP
@@ -220,14 +226,19 @@ test('renders DukkanStackStatsOverview widget localized in Arabic by default and
     Order::factory()->create(['status' => OrderStatus::Pending, 'total_amount' => 99000]); // Unpaid -> excluded from revenue, included in active
     Order::factory()->create(['status' => OrderStatus::Cancelled, 'total_amount' => 40000]); // Excluded from both
 
+    StockItem::factory()->create(['sku' => 'SKU-OUT-0', 'available_quantity' => 0, 'low_stock_threshold' => 5]);
     StockItem::factory()->create(['sku' => 'SKU-LOW-1', 'available_quantity' => 2, 'low_stock_threshold' => 5]);
     StockItem::factory()->create(['sku' => 'SKU-OK-1', 'available_quantity' => 30, 'low_stock_threshold' => 5]);
 
     Livewire::test(DukkanStackStatsOverview::class)
-        ->assertSee('إجمالي الإيرادات')
+        ->assertSee('إجمالي الإيرادات المؤكدة')
         ->assertSee('2,000.00 ج.م')
+        ->assertSee('1,000.00 ج.م') // Average Order Value across 2 confirmed orders
         ->assertSee('الطلبات النشطة')
-        ->assertSee('أصناف منخفضة المخزون');
+        ->assertSee('أصناف منخفضة المخزون')
+        ->assertSee('المنتجات المفعلة بالمتجر')
+        ->assertSee('الشحنات الجارية')
+        ->assertSee('العملاء المسجلون');
 
     $this->post('/locale/en')->assertRedirect();
     $this->get('/admin')
@@ -237,6 +248,71 @@ test('renders DukkanStackStatsOverview widget localized in Arabic by default and
     Livewire::test(DukkanStackStatsOverview::class)
         ->assertSee('Total Revenue')
         ->assertSee('2,000.00 EGP')
+        ->assertSee('1,000.00 EGP')
         ->assertSee('Active Orders')
-        ->assertSee('Low-Stock SKUs');
+        ->assertSee('Low-Stock SKUs')
+        ->assertSee('Active Catalog Products')
+        ->assertSee('Active Shipments')
+        ->assertSee('Registered Customers');
+});
+
+test('renders executive charts, LatestOrdersWidget with batch payment gateways, and LowStockAlertsWidget with 1-click restock', function (): void {
+    $this->seed(DukkanStackDemoSeeder::class);
+
+    $admin = User::query()->where('email', 'admin@dukkanstack.test')->sole();
+    $this->actingAs($admin);
+
+    // 1. Full /admin dashboard renders cleanly in Arabic (default) without N+1 lazy loading violations
+    $this->get('/admin')->assertOk();
+
+    // 2. Revenue & Orders trend chart supports timeframe filter switching (7 -> 30 days)
+    Livewire::test(RevenueOrdersChartWidget::class)
+        ->assertSee('اتجاه الإيرادات وحجم الطلبات اليومي')
+        ->set('filter', '30')
+        ->assertOk();
+
+    // 3. Order lifecycle breakdown doughnut chart renders localized status distribution
+    Livewire::test(OrdersByStatusChartWidget::class)
+        ->assertSee('توزيع دورة حياة الطلبات')
+        ->assertOk();
+
+    // 4. LatestOrdersWidget renders latest seeded orders + batch-resolved FAWATERAK gateway badges
+    $demoOrder = Order::query()->where('order_number', 'ORD-2026-DEMO0003')->sole();
+
+    Livewire::test(LatestOrdersWidget::class)
+        ->assertSee('أحدث الطلبات الواردة')
+        ->assertCanSeeTableRecords([$demoOrder])
+        ->assertSee('FAWATERAK');
+
+    // 5. LowStockAlertsWidget lists out-of-stock & low-stock SKUs, excludes healthy SKUs, and restocks via InventoryContract
+    $depletedStock = StockItem::query()->where('sku', 'FASH-SMT-46-BLK')->sole();
+    $healthyStock = StockItem::query()->where('sku', 'ELEC-ANC-BLK')->sole();
+
+    Livewire::test(LowStockAlertsWidget::class)
+        ->assertSee('تنبيهات الأصناف المنخفضة والنافدة')
+        ->assertCanSeeTableRecords([$depletedStock])
+        ->assertCanNotSeeTableRecords([$healthyStock])
+        ->callAction(TestAction::make('restock')->table($depletedStock), data: [
+            'quantity' => 15,
+            'reference_id' => 'DASH-PO-2026',
+            'notes' => 'Replenished directly from executive dashboard',
+        ])
+        ->assertHasNoActionErrors();
+
+    expect($depletedStock->fresh()?->available_quantity)->toBe(15);
+
+    // 6. Switch to English and verify dashboard widgets render cleanly in English too
+    $this->post('/locale/en')->assertRedirect();
+
+    Livewire::test(RevenueOrdersChartWidget::class)
+        ->assertSee('Revenue & Order Volume Trend');
+
+    Livewire::test(OrdersByStatusChartWidget::class)
+        ->assertSee('Order Lifecycle Breakdown');
+
+    Livewire::test(LatestOrdersWidget::class)
+        ->assertSee('Latest Incoming Orders');
+
+    Livewire::test(LowStockAlertsWidget::class)
+        ->assertSee('Low & Out-of-Stock Alerts');
 });

@@ -21,5 +21,6 @@ final readonly class ProductVariantDTO
         public Money $price,
         public bool $isProductActive,
         public array $attributes = [],
+        public ?string $productImageUrl = null,
     ) {}
 }

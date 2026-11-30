@@ -9,6 +9,7 @@ use DukkanStack\Modules\Inventory\Actions\ReleaseStockAction;
 use DukkanStack\Modules\Inventory\Actions\ReserveStockAction;
 use DukkanStack\Modules\Inventory\Actions\RestockAction;
 use DukkanStack\Modules\Inventory\Contracts\InventoryContract;
+use DukkanStack\Modules\Inventory\DTOs\InventoryAlertMetricsDTO;
 use DukkanStack\Modules\Inventory\DTOs\StockStatusDTO;
 use DukkanStack\Modules\Inventory\Models\StockItem;
 
@@ -153,6 +154,25 @@ final readonly class InventoryService implements InventoryContract
             referenceId: $referenceId,
             referenceType: $referenceType,
             notes: $notes,
+        );
+    }
+
+    public function getInventoryAlertMetrics(): InventoryAlertMetricsDTO
+    {
+        $lowStockCount = StockItem::query()
+            ->whereColumn('available_quantity', '<=', 'low_stock_threshold')
+            ->count();
+
+        $outOfStockCount = StockItem::query()
+            ->where('available_quantity', 0)
+            ->count();
+
+        $totalSkusCount = StockItem::query()->count();
+
+        return new InventoryAlertMetricsDTO(
+            lowStockCount: $lowStockCount,
+            outOfStockCount: $outOfStockCount,
+            totalSkusCount: $totalSkusCount,
         );
     }
 }

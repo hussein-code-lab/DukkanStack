@@ -21,6 +21,14 @@ interface PaymentContract
     public function findLatestByOrderId(string $orderId): ?PaymentDTO;
 
     /**
+     * Retrieve the latest payment snapshots indexed by order UUID in a single batch query.
+     *
+     * @param  list<string>  $orderIds
+     * @return array<string, PaymentDTO>
+     */
+    public function getLatestByOrderIds(array $orderIds): array;
+
+    /**
      * Construct and process a real HMAC-SHA256 signed Fawaterak paid webhook for demo checkout verification.
      */
     public function simulateFawaterakWebhookPayment(string $orderId): WebhookResultDTO;

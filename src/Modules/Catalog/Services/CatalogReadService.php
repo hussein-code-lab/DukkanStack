@@ -6,11 +6,13 @@ namespace DukkanStack\Modules\Catalog\Services;
 
 use DukkanStack\Modules\Catalog\Contracts\CatalogReadContract;
 use DukkanStack\Modules\Catalog\DTOs\CatalogCategoryData;
+use DukkanStack\Modules\Catalog\DTOs\CatalogMetricsDTO;
 use DukkanStack\Modules\Catalog\DTOs\ProductVariantDTO;
 use DukkanStack\Modules\Catalog\Models\Category;
 use DukkanStack\Modules\Catalog\Models\Product;
 use DukkanStack\Modules\Catalog\Models\ProductVariant;
 use DukkanStack\Modules\Catalog\Support\CatalogCacheManager;
+use Illuminate\Database\Eloquent\Builder;
 
 final readonly class CatalogReadService implements CatalogReadContract
 {
@@ -27,17 +29,37 @@ final readonly class CatalogReadService implements CatalogReadContract
             key: 'categories:all',
             callback: static function (): array {
                 $categories = Category::query()
+                    ->withCount([
+                        'products' => static fn (Builder $query): Builder => $query->where('is_active', true),
+                    ])
                     ->orderByRaw('CASE WHEN parent_id IS NULL THEN 0 ELSE 1 END')
                     ->orderBy('name')
                     ->get();
 
+                /** @var array<int, int> $directCounts */
+                $directCounts = [];
+                /** @var array<int, int> $childRollupCounts */
+                $childRollupCounts = [];
+
+                foreach ($categories as $category) {
+                    $count = (int) ($category->products_count ?? 0);
+                    $directCounts[$category->id] = $count;
+
+                    if ($category->parent_id !== null) {
+                        $childRollupCounts[$category->parent_id] = ($childRollupCounts[$category->parent_id] ?? 0) + $count;
+                    }
+                }
+
                 $rows = [];
                 foreach ($categories as $category) {
+                    $totalProducts = ($directCounts[$category->id] ?? 0) + ($childRollupCounts[$category->id] ?? 0);
+
                     $rows[] = (new CatalogCategoryData(
                         id: $category->id,
                         name: $category->name,
                         slug: $category->slug,
                         parentId: $category->parent_id,
+                        productsCount: $totalProducts,
                     ))->toArray();
                 }
 
@@ -93,6 +115,15 @@ final readonly class CatalogReadService implements CatalogReadContract
         return $results;
     }
 
+    public function getCatalogMetrics(): CatalogMetricsDTO
+    {
+        return new CatalogMetricsDTO(
+            activeProductsCount: Product::query()->where('is_active', true)->count(),
+            categoriesCount: Category::query()->count(),
+            variantsCount: ProductVariant::query()->count(),
+        );
+    }
+
     private function mapVariantToDTO(ProductVariant $variant, Product $product): ProductVariantDTO
     {
         return new ProductVariantDTO(
@@ -105,6 +136,7 @@ final readonly class CatalogReadService implements CatalogReadContract
             price: $variant->price(),
             isProductActive: $product->is_active,
             attributes: $variant->variantAttributes(),
+            productImageUrl: $product->image_url,
         );
     }
 }

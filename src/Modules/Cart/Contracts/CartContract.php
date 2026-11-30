@@ -56,4 +56,9 @@ interface CartContract
      * Clear all items and any applied coupon from the specified cart.
      */
     public function clearCart(string $cartId): void;
+
+    /**
+     * Atomically merge an anonymous session cart into an authenticated customer's cart.
+     */
+    public function mergeGuestCartIntoUser(?string $guestToken, int $userId): CartSummaryDTO;
 }

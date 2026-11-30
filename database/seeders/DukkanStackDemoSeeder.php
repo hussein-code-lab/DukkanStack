@@ -38,9 +38,27 @@ class DukkanStackDemoSeeder extends Seeder
         );
 
         $demoCustomer = User::query()->updateOrCreate(
-            ['email' => 'demo@dukkanstack.com'],
+            ['email' => 'customer@dukkanstack.test'],
             [
                 'name' => 'أحمد محمود — Demo Customer',
+                'phone' => '+201012345001',
+                'password' => Hash::make('password'),
+                'is_admin' => false,
+                'default_shipping_address' => [
+                    'line1' => '90 شارع التسعين الشمالي، التجمع الخامس',
+                    'line2' => 'فيلا 12',
+                    'city' => 'القاهرة الجديدة',
+                    'governorate' => 'القاهرة',
+                    'postal_code' => '11835',
+                    'country' => 'EG',
+                ],
+            ],
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'demo@dukkanstack.com'],
+            [
+                'name' => 'عميل تجريبي ثانوي',
                 'password' => Hash::make('password'),
                 'is_admin' => false,
             ],
@@ -392,22 +410,22 @@ class DukkanStackDemoSeeder extends Seeder
             ],
         );
 
-        // 4. Sample Historical Orders (Pending, Paid, Shipped) for Live Admin KPIs & Order Tracking Demo
+        // 4. Sample Historical Orders (Pending, Paid, Shipped) for Live Admin KPIs & Customer Account Demo
         $this->seedHistoricalOrders($demoCustomer->id);
 
         app(CatalogCacheManager::class)->flush();
     }
 
-    private function seedHistoricalOrders(int $demoUserId): void
+    private function seedHistoricalOrders(int $demoCustomerId): void
     {
         $now = Carbon::now();
 
-        // Sample 1: Pending Order awaiting Fawaterak online payment
+        // Sample 1: Pending Order awaiting Fawaterak online payment (owned by customer@dukkanstack.test)
         $pendingOrder = Order::query()->updateOrCreate(
             ['order_number' => 'ORD-2026-DEMO0001'],
             [
-                'user_id' => $demoUserId,
-                'customer_email' => 'demo@dukkanstack.com',
+                'user_id' => $demoCustomerId,
+                'customer_email' => 'customer@dukkanstack.test',
                 'customer_phone' => '+201012345001',
                 'shipping_address' => [
                     'recipient_name' => 'أحمد محمود',
@@ -454,12 +472,12 @@ class DukkanStackDemoSeeder extends Seeder
             ],
         );
 
-        // Sample 2: Paid Order ready for fulfillment
+        // Sample 2: Paid Order ready for fulfillment (owned by customer@dukkanstack.test)
         $paidOrder = Order::query()->updateOrCreate(
             ['order_number' => 'ORD-2026-DEMO0002'],
             [
-                'user_id' => null,
-                'customer_email' => 'salma.hassan@example.com',
+                'user_id' => $demoCustomerId,
+                'customer_email' => 'customer@dukkanstack.test',
                 'customer_phone' => '+201122334455',
                 'shipping_address' => [
                     'recipient_name' => 'سلمى حسن',
@@ -510,12 +528,12 @@ class DukkanStackDemoSeeder extends Seeder
             ],
         );
 
-        // Sample 3: Shipped Order with Bosta Tracking Number
+        // Sample 3: Shipped Order with Bosta Tracking Number (owned by customer@dukkanstack.test)
         $shippedOrder = Order::query()->updateOrCreate(
             ['order_number' => 'ORD-2026-DEMO0003'],
             [
-                'user_id' => $demoUserId,
-                'customer_email' => 'demo@dukkanstack.com',
+                'user_id' => $demoCustomerId,
+                'customer_email' => 'customer@dukkanstack.test',
                 'customer_phone' => '+201012345001',
                 'shipping_address' => [
                     'recipient_name' => 'أحمد محمود',
@@ -575,6 +593,58 @@ class DukkanStackDemoSeeder extends Seeder
                 'status' => ShipmentStatus::InTransit,
                 'recipient_address' => $shippedOrder->shippingAddressData(),
                 'shipped_at' => $now->copy()->subDay(),
+            ],
+        );
+
+        // Sample 4: Guest Shipped Order for unauthenticated 1-click Quick Order Lookup demo
+        $guestOrder = Order::query()->updateOrCreate(
+            ['order_number' => 'ORD-2026-GUEST0001'],
+            [
+                'user_id' => null,
+                'customer_email' => 'guest.showcase@dukkanstack.com',
+                'customer_phone' => '+201223344556',
+                'shipping_address' => [
+                    'recipient_name' => 'سلمى حسن',
+                    'line1' => '28 شارع فؤاد، محطة الرمل',
+                    'line2' => 'شقة 10',
+                    'city' => 'محطة الرمل',
+                    'governorate' => 'الإسكندرية',
+                    'postal_code' => '21519',
+                    'country' => 'EG',
+                ],
+                'status' => OrderStatus::Shipped,
+                'subtotal_amount' => 329900,
+                'discount_amount' => 0,
+                'tax_amount' => 46186,
+                'shipping_fee_amount' => 0,
+                'total_amount' => 376086,
+                'currency' => 'EGP',
+                'payment_reference' => 'COD-GUEST-0001',
+                'shipped_at' => $now->copy()->subHours(12),
+            ],
+        );
+
+        OrderItem::query()->updateOrCreate(
+            ['order_id' => $guestOrder->id, 'sku' => 'ELEC-EAR-WHT'],
+            [
+                'product_name' => 'سماعات الإسكندرية اللاسلكية برو — Alexandria Hi-Fi Earbuds',
+                'variant_name' => 'أبيض لؤلؤي',
+                'unit_price_amount' => 329900,
+                'quantity' => 1,
+                'total_price_amount' => 329900,
+                'currency' => 'EGP',
+            ],
+        );
+
+        Shipment::query()->updateOrCreate(
+            ['order_id' => $guestOrder->id],
+            [
+                'order_number' => $guestOrder->order_number,
+                'provider' => 'aramex',
+                'tracking_number' => 'ARAMEX-EG-GUEST0001',
+                'status' => ShipmentStatus::InTransit,
+                'recipient_address' => $guestOrder->shippingAddressData(),
+                'shipped_at' => $now->copy()->subHours(12),
             ],
         );
     }

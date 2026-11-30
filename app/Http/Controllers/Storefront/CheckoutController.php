@@ -9,6 +9,7 @@ use App\Http\Requests\Storefront\StorefrontCheckoutRequest;
 use App\Support\StorefrontCartSession;
 use DomainException;
 use DukkanStack\Modules\Cart\Contracts\CartContract;
+use DukkanStack\Modules\Identity\Contracts\IdentityContract;
 use DukkanStack\Modules\Order\Contracts\OrderContract;
 use DukkanStack\Modules\Order\DTOs\CheckoutDTO;
 use DukkanStack\Modules\Payment\Contracts\PaymentContract;
@@ -24,8 +25,10 @@ class CheckoutController extends Controller
         Request $request,
         StorefrontCartSession $cartSession,
         CartContract $cart,
+        IdentityContract $identity,
     ): View|RedirectResponse {
-        $summary = $cart->getCartForContext($cartSession->resolveContext($request));
+        $context = $cartSession->resolveContext($request);
+        $summary = $cart->getCartForContext($context);
 
         if ($summary->items === []) {
             return redirect()
@@ -33,8 +36,15 @@ class CheckoutController extends Controller
                 ->with('toast_error', __('storefront.cart.toast_empty_checkout'));
         }
 
+        $customerProfile = $context->userId !== null
+            ? $identity->findCustomerById($context->userId)
+            : null;
+
         return view('storefront.checkout.index', [
             'cart' => $summary,
+            'customerProfile' => $customerProfile,
+            'authUserEmail' => $customerProfile?->email,
+            'authUserName' => $customerProfile?->name,
         ]);
     }
 

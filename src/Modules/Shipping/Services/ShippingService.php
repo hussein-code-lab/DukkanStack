@@ -8,6 +8,8 @@ use DukkanStack\Modules\Shipping\Actions\CreateShipmentAction;
 use DukkanStack\Modules\Shipping\Contracts\ShippingContract;
 use DukkanStack\Modules\Shipping\DTOs\CreateShipmentDTO;
 use DukkanStack\Modules\Shipping\DTOs\ShipmentDTO;
+use DukkanStack\Modules\Shipping\DTOs\ShipmentMetricsDTO;
+use DukkanStack\Modules\Shipping\Enums\ShipmentStatus;
 use DukkanStack\Modules\Shipping\Models\Shipment;
 
 final readonly class ShippingService implements ShippingContract
@@ -28,5 +30,38 @@ final readonly class ShippingService implements ShippingContract
             ->first();
 
         return $shipment !== null ? ShipmentDTO::fromModel($shipment) : null;
+    }
+
+    public function getShipmentMetrics(): ShipmentMetricsDTO
+    {
+        $activeStatuses = [
+            ShipmentStatus::LabelCreated->value,
+            ShipmentStatus::InTransit->value,
+        ];
+
+        $bostaActiveCount = Shipment::query()
+            ->where('provider', 'bosta')
+            ->whereIn('status', $activeStatuses)
+            ->count();
+
+        $aramexActiveCount = Shipment::query()
+            ->where('provider', 'aramex')
+            ->whereIn('status', $activeStatuses)
+            ->count();
+
+        $inTransitCount = Shipment::query()
+            ->whereIn('status', $activeStatuses)
+            ->count();
+
+        $deliveredCount = Shipment::query()
+            ->where('status', ShipmentStatus::Delivered->value)
+            ->count();
+
+        return new ShipmentMetricsDTO(
+            inTransitCount: $inTransitCount,
+            bostaActiveCount: $bostaActiveCount,
+            aramexActiveCount: $aramexActiveCount,
+            deliveredCount: $deliveredCount,
+        );
     }
 }

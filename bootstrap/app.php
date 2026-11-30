@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocaleMiddleware::class,
         ]);
+
+        $middleware->redirectGuestsTo(static fn (): string => route('storefront.auth.login'));
+        $middleware->redirectUsersTo(static fn (): string => route('storefront.account.orders'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
