@@ -5,12 +5,52 @@ declare(strict_types=1);
 namespace DukkanStack\Modules\Catalog\Services;
 
 use DukkanStack\Modules\Catalog\Contracts\CatalogReadContract;
+use DukkanStack\Modules\Catalog\DTOs\CatalogCategoryData;
 use DukkanStack\Modules\Catalog\DTOs\ProductVariantDTO;
+use DukkanStack\Modules\Catalog\Models\Category;
 use DukkanStack\Modules\Catalog\Models\Product;
 use DukkanStack\Modules\Catalog\Models\ProductVariant;
+use DukkanStack\Modules\Catalog\Support\CatalogCacheManager;
 
 final readonly class CatalogReadService implements CatalogReadContract
 {
+    public function __construct(
+        private CatalogCacheManager $cacheManager,
+    ) {}
+
+    /**
+     * @return list<CatalogCategoryData>
+     */
+    public function getCategories(): array
+    {
+        $cached = $this->cacheManager->remember(
+            key: 'categories:all',
+            callback: static function (): array {
+                $categories = Category::query()
+                    ->orderByRaw('CASE WHEN parent_id IS NULL THEN 0 ELSE 1 END')
+                    ->orderBy('name')
+                    ->get();
+
+                $rows = [];
+                foreach ($categories as $category) {
+                    $rows[] = (new CatalogCategoryData(
+                        id: $category->id,
+                        name: $category->name,
+                        slug: $category->slug,
+                        parentId: $category->parent_id,
+                    ))->toArray();
+                }
+
+                return $rows;
+            },
+        );
+
+        return array_map(
+            static fn (array $row): CatalogCategoryData => CatalogCategoryData::fromArray($row),
+            $cached,
+        );
+    }
+
     public function findVariantBySku(string $sku): ?ProductVariantDTO
     {
         $variant = ProductVariant::query()

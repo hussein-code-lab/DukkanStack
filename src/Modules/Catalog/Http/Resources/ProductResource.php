@@ -32,6 +32,7 @@ class ProductResource extends JsonResource
             'name' => $this->resource->name,
             'slug' => $this->resource->slug,
             'description' => $this->resource->description,
+            'image_url' => $this->resource->imageUrl,
             'in_stock' => $inStock,
             'category' => $this->resource->category->toArray(),
             'variants' => array_map(

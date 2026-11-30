@@ -4,10 +4,18 @@ declare(strict_types=1);
 
 namespace DukkanStack\Modules\Catalog\Contracts;
 
+use DukkanStack\Modules\Catalog\DTOs\CatalogCategoryData;
 use DukkanStack\Modules\Catalog\DTOs\ProductVariantDTO;
 
 interface CatalogReadContract
 {
+    /**
+     * Retrieve all catalog categories ordered hierarchically/alphabetically.
+     *
+     * @return list<CatalogCategoryData>
+     */
+    public function getCategories(): array;
+
     /**
      * Find a single active or inactive product variant by SKU.
      */

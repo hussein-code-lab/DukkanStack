@@ -14,16 +14,6 @@ arch('shared kernel never depends on domain modules')
     ->expect('DukkanStack\Shared')
     ->not->toUse('DukkanStack\Modules');
 
-arch('Filament admin layer never bypasses contracts to call internal module write actions')
-    ->expect('App\Filament')
-    ->not->toUse([
-        'DukkanStack\Modules\Inventory\Actions',
-        'DukkanStack\Modules\Order\Actions',
-        'DukkanStack\Modules\Shipping\Actions',
-        'DukkanStack\Modules\Payment\Actions',
-        'DukkanStack\Modules\Cart\Actions',
-    ]);
-
 $modules = [
     'Identity',
     'Catalog',
@@ -41,6 +31,30 @@ $allModelNamespaces = [
         $modules,
     ),
 ];
+
+$allInternalActionNamespaces = array_map(
+    static fn (string $module): string => "DukkanStack\\Modules\\{$module}\\Actions",
+    $modules,
+);
+
+arch('Filament admin layer never bypasses contracts to call internal module write actions')
+    ->expect('App\Filament')
+    ->not->toUse([
+        'DukkanStack\Modules\Inventory\Actions',
+        'DukkanStack\Modules\Order\Actions',
+        'DukkanStack\Modules\Shipping\Actions',
+        'DukkanStack\Modules\Payment\Actions',
+        'DukkanStack\Modules\Cart\Actions',
+    ]);
+
+arch('Storefront web controllers never import Eloquent models, DB facade, or internal module actions')
+    ->expect('App\Http\Controllers\Storefront')
+    ->not->toUse([
+        ...$allModelNamespaces,
+        ...$allInternalActionNamespaces,
+        'Illuminate\Database\Eloquent\Model',
+        'Illuminate\Support\Facades\DB',
+    ]);
 
 foreach ($modules as $module) {
     $otherModuleModelNamespaces = array_values(array_map(

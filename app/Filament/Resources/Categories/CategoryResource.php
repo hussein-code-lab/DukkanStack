@@ -31,9 +31,22 @@ class CategoryResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Catalog';
-
     protected static ?int $navigationSort = 1;
+
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('admin.nav.catalog');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.category.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.category.plural');
+    }
 
     /**
      * @return Builder<Category>
@@ -49,17 +62,19 @@ class CategoryResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('Category Details')
+                Section::make(__('admin.resources.category.section'))
                     ->schema([
                         TextInput::make('name')
+                            ->label(__('admin.resources.category.name'))
                             ->required()
                             ->maxLength(255),
                         TextInput::make('slug')
+                            ->label(__('admin.resources.category.slug'))
                             ->required()
                             ->maxLength(255)
                             ->unique(Category::class, 'slug', ignoreRecord: true),
                         Select::make('parent_id')
-                            ->label('Parent Category')
+                            ->label(__('admin.resources.category.parent'))
                             ->relationship(
                                 name: 'parent',
                                 titleAttribute: 'name',
@@ -80,19 +95,22 @@ class CategoryResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label(__('admin.resources.category.name'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('slug')
+                    ->label(__('admin.resources.category.slug'))
                     ->searchable()
                     ->copyable(),
                 TextColumn::make('parent.name')
-                    ->label('Parent')
-                    ->placeholder('Root Category'),
+                    ->label(__('admin.resources.category.parent'))
+                    ->placeholder(__('admin.resources.category.root_placeholder')),
                 TextColumn::make('products_count')
-                    ->label('Products')
+                    ->label(__('admin.resources.category.products_count'))
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('updated_at')
+                    ->label(__('admin.resources.category.updated_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

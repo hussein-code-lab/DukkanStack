@@ -21,27 +21,27 @@ class ListStockItems extends ListRecords
     {
         return [
             Action::make('restockSku')
-                ->label('Restock SKU')
+                ->label(__('admin.resources.stock.restock_sku_action'))
                 ->icon(Heroicon::OutlinedPlusCircle)
                 ->color('primary')
                 ->schema([
                     TextInput::make('sku')
-                        ->label('SKU')
+                        ->label(__('admin.resources.stock.sku'))
                         ->required()
                         ->maxLength(100),
                     TextInput::make('quantity')
-                        ->label('Units to Add')
+                        ->label(__('admin.resources.stock.units_to_add'))
                         ->numeric()
                         ->integer()
                         ->minValue(1)
                         ->required(),
                     TextInput::make('reference_id')
-                        ->label('Purchase Order / Reference ID')
+                        ->label(__('admin.resources.stock.reference_id'))
                         ->default('ADMIN-RESTOCK')
                         ->required()
                         ->maxLength(100),
                     Textarea::make('notes')
-                        ->label('Audit Notes')
+                        ->label(__('admin.resources.stock.notes'))
                         ->maxLength(500),
                 ])
                 ->action(static function (array $data): void {
@@ -63,8 +63,8 @@ class ListStockItems extends ListRecords
                     );
 
                     Notification::make()
-                        ->title("Restocked {$status->sku}")
-                        ->body("Available quantity is now {$status->availableQuantity} units.")
+                        ->title(__('admin.resources.stock.restocked_title', ['sku' => $status->sku]))
+                        ->body(__('admin.resources.stock.restocked_body', ['qty' => $status->availableQuantity]))
                         ->success()
                         ->send();
                 }),

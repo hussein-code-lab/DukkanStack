@@ -71,6 +71,7 @@ final readonly class GetProductBySlugQuery
             name: $product->name,
             slug: $product->slug,
             description: $product->description,
+            imageUrl: $product->image_url,
             category: new CatalogCategoryData(
                 id: $product->category->id,
                 name: $product->category->name,

@@ -64,6 +64,7 @@ test('creates Category, Product, and ProductVariant via Filament converting EGP 
             'category_id' => $category->id,
             'name' => 'Alexandria Smart Thermostat',
             'slug' => 'alexandria-smart-thermostat',
+            'image_url' => 'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=900&q=80',
             'description' => 'Wi-Fi 6 climate controller.',
             'is_active' => true,
         ])
@@ -71,6 +72,7 @@ test('creates Category, Product, and ProductVariant via Filament converting EGP 
         ->assertHasNoFormErrors();
 
     $product = Product::query()->where('slug', 'alexandria-smart-thermostat')->sole();
+    expect($product->image_url)->toContain('images.unsplash.com');
 
     Livewire::test(VariantsRelationManager::class, [
         'ownerRecord' => $product,
@@ -209,7 +211,7 @@ test('enforces state-machine action visibility on ViewOrder and delegates Proces
         ->and(app(InventoryContract::class)->getStockStatus('SKU-ORDER-ADMIN')->availableQuantity)->toBe(8);
 });
 
-test('renders DukkanStackStatsOverview widget with accurate Money revenue, active orders, and low-stock count', function (): void {
+test('renders DukkanStackStatsOverview widget localized in Arabic by default and switches cleanly to English', function (): void {
     $admin = User::factory()->admin()->create();
     $this->actingAs($admin);
 
@@ -220,6 +222,17 @@ test('renders DukkanStackStatsOverview widget with accurate Money revenue, activ
 
     StockItem::factory()->create(['sku' => 'SKU-LOW-1', 'available_quantity' => 2, 'low_stock_threshold' => 5]);
     StockItem::factory()->create(['sku' => 'SKU-OK-1', 'available_quantity' => 30, 'low_stock_threshold' => 5]);
+
+    Livewire::test(DukkanStackStatsOverview::class)
+        ->assertSee('إجمالي الإيرادات')
+        ->assertSee('2,000.00 ج.م')
+        ->assertSee('الطلبات النشطة')
+        ->assertSee('أصناف منخفضة المخزون');
+
+    $this->post('/locale/en')->assertRedirect();
+    $this->get('/admin')
+        ->assertOk()
+        ->assertSee('Sales & Fulfillment');
 
     Livewire::test(DukkanStackStatsOverview::class)
         ->assertSee('Total Revenue')

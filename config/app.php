@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'DukkanStack'),
 
     /*
     |--------------------------------------------------------------------------
@@ -80,11 +80,13 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'ar'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
-    'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+    'supported_locales' => ['ar', 'en'],
+
+    'faker_locale' => env('APP_FAKER_LOCALE', 'ar_EG'),
 
     /*
     |--------------------------------------------------------------------------

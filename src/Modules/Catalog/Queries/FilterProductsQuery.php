@@ -165,6 +165,7 @@ final readonly class FilterProductsQuery
                 name: $product->name,
                 slug: $product->slug,
                 description: $product->description,
+                imageUrl: $product->image_url,
                 category: new CatalogCategoryData(
                     id: $category->id,
                     name: $category->name,

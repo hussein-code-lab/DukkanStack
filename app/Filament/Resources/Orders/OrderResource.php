@@ -39,9 +39,22 @@ class OrderResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sales & Fulfillment';
-
     protected static ?int $navigationSort = 1;
+
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('admin.nav.sales');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.order.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.order.plural');
+    }
 
     public static function canCreate(): bool
     {
@@ -71,69 +84,70 @@ class OrderResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('Order Summary')
+                Section::make(__('admin.resources.order.summary_section'))
                     ->schema([
                         TextEntry::make('order_number')
-                            ->label('Order #')
+                            ->label(__('admin.resources.order.order_number'))
                             ->copyable(),
                         TextEntry::make('status')
+                            ->label(__('admin.resources.order.status'))
                             ->badge()
-                            ->formatStateUsing(static fn (OrderStatus $state): string => ucfirst($state->value))
+                            ->formatStateUsing(static fn (OrderStatus $state): string => __('admin.enums.order_status.'.$state->value))
                             ->color(static fn (OrderStatus $state): string => self::statusColor($state)),
                         TextEntry::make('customer_email')
-                            ->label('Customer Email')
+                            ->label(__('admin.resources.order.customer_email'))
                             ->copyable(),
                         TextEntry::make('customer_phone')
-                            ->label('Customer Phone'),
+                            ->label(__('admin.resources.order.customer_phone')),
                         TextEntry::make('payment_reference')
-                            ->label('Payment Reference')
+                            ->label(__('admin.resources.order.payment_ref'))
                             ->placeholder('-'),
                         TextEntry::make('coupon_code')
-                            ->label('Coupon')
+                            ->label(__('admin.resources.order.coupon'))
                             ->placeholder('-'),
                         TextEntry::make('shipment_tracking')
-                            ->label('Shipment Tracking')
+                            ->label(__('admin.resources.order.shipment_tracking'))
                             ->state(static function (Order $record): string {
                                 $shipment = app(ShippingContract::class)->findByOrderId($record->id);
 
                                 return $shipment !== null
                                     ? strtoupper($shipment->provider)." — {$shipment->trackingNumber}"
-                                    : 'Not dispatched yet';
+                                    : __('admin.resources.order.not_dispatched');
                             }),
                         TextEntry::make('cancellation_reason')
-                            ->label('Cancellation Reason')
+                            ->label(__('admin.resources.order.cancel_reason'))
                             ->placeholder('-'),
                     ])
                     ->columns(4),
 
-                Section::make('Financial Breakdown')
+                Section::make(__('admin.resources.order.financial_section'))
                     ->schema([
                         TextEntry::make('subtotal_amount')
-                            ->label('Subtotal')
-                            ->formatStateUsing(static fn (int $state, Order $record): string => $record->subtotal()->format()),
+                            ->label(__('admin.resources.order.subtotal'))
+                            ->formatStateUsing(static fn (int $state, Order $record): string => $record->subtotal()->formatLocalized()),
                         TextEntry::make('discount_amount')
-                            ->label('Discount')
-                            ->formatStateUsing(static fn (int $state, Order $record): string => $record->discount()->format()),
+                            ->label(__('admin.resources.order.discount'))
+                            ->formatStateUsing(static fn (int $state, Order $record): string => $record->discount()->formatLocalized()),
                         TextEntry::make('tax_amount')
-                            ->label('VAT Tax')
-                            ->formatStateUsing(static fn (int $state, Order $record): string => $record->tax()->format()),
+                            ->label(__('admin.resources.order.tax'))
+                            ->formatStateUsing(static fn (int $state, Order $record): string => $record->tax()->formatLocalized()),
                         TextEntry::make('shipping_fee_amount')
-                            ->label('Shipping Fee')
-                            ->formatStateUsing(static fn (int $state, Order $record): string => $record->shippingFee()->format()),
+                            ->label(__('admin.resources.order.shipping_fee'))
+                            ->formatStateUsing(static fn (int $state, Order $record): string => $record->shippingFee()->formatLocalized()),
                         TextEntry::make('total_amount')
-                            ->label('Grand Total')
+                            ->label(__('admin.resources.order.grand_total'))
                             ->weight('bold')
-                            ->formatStateUsing(static fn (int $state, Order $record): string => $record->total()->format()),
+                            ->formatStateUsing(static fn (int $state, Order $record): string => $record->total()->formatLocalized()),
                     ])
                     ->columns(5),
 
-                Section::make('Shipping Destination')
+                Section::make(__('admin.resources.order.destination_section'))
                     ->schema([
                         TextEntry::make('recipient')
-                            ->label('Recipient')
+                            ->label(__('admin.resources.order.recipient'))
                             ->state(static fn (Order $record): string => (string) ($record->shippingAddressData()['recipient_name'] ?? '-')),
                         TextEntry::make('street')
-                            ->label('Address')
+                            ->label(__('admin.resources.order.address'))
                             ->state(static function (Order $record): string {
                                 $addr = $record->shippingAddressData();
                                 $parts = array_filter([
@@ -144,7 +158,7 @@ class OrderResource extends Resource
                                 return $parts !== [] ? implode(', ', $parts) : '-';
                             }),
                         TextEntry::make('city_gov')
-                            ->label('City / Governorate')
+                            ->label(__('admin.resources.order.city_gov'))
                             ->state(static function (Order $record): string {
                                 $addr = $record->shippingAddressData();
                                 $city = is_string($addr['city'] ?? null) ? $addr['city'] : '';
@@ -153,7 +167,7 @@ class OrderResource extends Resource
                                 return trim("{$city}, {$gov}", ', ');
                             }),
                         TextEntry::make('country')
-                            ->label('Country')
+                            ->label(__('admin.resources.order.country'))
                             ->state(static fn (Order $record): string => (string) ($record->shippingAddressData()['country'] ?? 'EG')),
                     ])
                     ->columns(4),
@@ -166,38 +180,40 @@ class OrderResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('order_number')
-                    ->label('Order #')
+                    ->label(__('admin.resources.order.order_number'))
                     ->searchable()
                     ->sortable()
                     ->copyable(),
                 TextColumn::make('customer_email')
-                    ->label('Customer')
+                    ->label(__('admin.resources.order.customer_email'))
                     ->searchable(),
                 TextColumn::make('status')
+                    ->label(__('admin.resources.order.status'))
                     ->badge()
-                    ->formatStateUsing(static fn (OrderStatus $state): string => ucfirst($state->value))
+                    ->formatStateUsing(static fn (OrderStatus $state): string => __('admin.enums.order_status.'.$state->value))
                     ->color(static fn (OrderStatus $state): string => self::statusColor($state)),
                 TextColumn::make('items_count')
-                    ->label('Items')
+                    ->label(__('admin.resources.order.items_count'))
                     ->numeric(),
                 TextColumn::make('total_amount')
-                    ->label('Total')
-                    ->formatStateUsing(static fn (int $state, Order $record): string => $record->total()->format())
+                    ->label(__('admin.resources.order.grand_total'))
+                    ->formatStateUsing(static fn (int $state, Order $record): string => $record->total()->formatLocalized())
                     ->sortable(),
                 TextColumn::make('created_at')
-                    ->label('Placed At')
+                    ->label(__('admin.resources.order.placed_at'))
                     ->dateTime()
                     ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')
+                    ->label(__('admin.resources.order.status'))
                     ->options([
-                        OrderStatus::Pending->value => 'Pending',
-                        OrderStatus::Paid->value => 'Paid',
-                        OrderStatus::Processing->value => 'Processing',
-                        OrderStatus::Shipped->value => 'Shipped',
-                        OrderStatus::Delivered->value => 'Delivered',
-                        OrderStatus::Cancelled->value => 'Cancelled',
+                        OrderStatus::Pending->value => __('admin.enums.order_status.pending'),
+                        OrderStatus::Paid->value => __('admin.enums.order_status.paid'),
+                        OrderStatus::Processing->value => __('admin.enums.order_status.processing'),
+                        OrderStatus::Shipped->value => __('admin.enums.order_status.shipped'),
+                        OrderStatus::Delivered->value => __('admin.enums.order_status.delivered'),
+                        OrderStatus::Cancelled->value => __('admin.enums.order_status.cancelled'),
                     ]),
             ])
             ->recordActions([
@@ -213,7 +229,7 @@ class OrderResource extends Resource
     {
         return [
             Action::make('markProcessing')
-                ->label('Mark Processing')
+                ->label(__('admin.resources.order.mark_processing'))
                 ->icon(Heroicon::OutlinedCog6Tooth)
                 ->color('info')
                 ->requiresConfirmation()
@@ -224,20 +240,20 @@ class OrderResource extends Resource
                     $record->refresh();
 
                     Notification::make()
-                        ->title("Order {$record->order_number} moved to Processing")
+                        ->title(__('admin.resources.order.moved_processing_title', ['number' => $record->order_number]))
                         ->success()
                         ->send();
                 }),
 
             Action::make('dispatchShipment')
-                ->label('Dispatch Shipment')
+                ->label(__('admin.resources.order.dispatch_shipment'))
                 ->icon(Heroicon::OutlinedTruck)
                 ->color('primary')
                 ->visible(static fn (Order $record): bool => ($record->status === OrderStatus::Paid || $record->status === OrderStatus::Processing)
                     && app(ShippingContract::class)->findByOrderId($record->id) === null)
                 ->schema([
                     Select::make('provider')
-                        ->label('Shipping Carrier')
+                        ->label(__('admin.resources.order.carrier'))
                         ->options([
                             'bosta' => 'Bosta Express',
                             'aramex' => 'Aramex',
@@ -257,14 +273,17 @@ class OrderResource extends Resource
                     $record->refresh();
 
                     Notification::make()
-                        ->title("Shipment Created ({$shipment->trackingNumber})")
-                        ->body("Order {$record->order_number} is now Shipped via ".strtoupper($shipment->provider).'.')
+                        ->title(__('admin.resources.order.shipment_created_title', ['tracking' => $shipment->trackingNumber]))
+                        ->body(__('admin.resources.order.shipment_created_body', [
+                            'number' => $record->order_number,
+                            'provider' => strtoupper($shipment->provider),
+                        ]))
                         ->success()
                         ->send();
                 }),
 
             Action::make('markDelivered')
-                ->label('Mark Delivered')
+                ->label(__('admin.resources.order.mark_delivered'))
                 ->icon(Heroicon::OutlinedCheckBadge)
                 ->color('success')
                 ->requiresConfirmation()
@@ -275,19 +294,19 @@ class OrderResource extends Resource
                     $record->refresh();
 
                     Notification::make()
-                        ->title("Order {$record->order_number} marked as Delivered")
+                        ->title(__('admin.resources.order.marked_delivered_title', ['number' => $record->order_number]))
                         ->success()
                         ->send();
                 }),
 
             Action::make('cancelOrder')
-                ->label('Cancel Order')
+                ->label(__('admin.resources.order.cancel_order'))
                 ->icon(Heroicon::OutlinedXCircle)
                 ->color('danger')
                 ->visible(static fn (Order $record): bool => $record->state()->canTransitionTo(OrderStatus::Cancelled))
                 ->schema([
                     Textarea::make('reason')
-                        ->label('Cancellation Reason')
+                        ->label(__('admin.resources.order.cancel_reason'))
                         ->required()
                         ->maxLength(255),
                 ])
@@ -300,8 +319,8 @@ class OrderResource extends Resource
                     $record->refresh();
 
                     Notification::make()
-                        ->title("Order {$record->order_number} Cancelled")
-                        ->body('Inventory reservations/allocations were reconciled automatically.')
+                        ->title(__('admin.resources.order.order_cancelled_title', ['number' => $record->order_number]))
+                        ->body(__('admin.resources.order.order_cancelled_body'))
                         ->warning()
                         ->send();
                 }),

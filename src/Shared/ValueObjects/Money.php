@@ -116,6 +116,24 @@ final readonly class Money implements JsonSerializable, Stringable
         return sprintf('%s.%s %s', $formattedMajor, $minor, $this->currency);
     }
 
+    /**
+     * Format the monetary value using localized currency labels (e.g. "1,234.56 ج.م" in Arabic).
+     */
+    public function formatLocalized(?string $locale = null): string
+    {
+        $resolvedLocale = $locale ?? (function_exists('app') && app()->bound('translator') ? app()->getLocale() : 'en');
+
+        $major = (string) intdiv($this->amount, 100);
+        $minor = str_pad((string) ($this->amount % 100), 2, '0', STR_PAD_LEFT);
+        $formattedMajor = (string) preg_replace('/\B(?=(\d{3})+(?!\d))/', ',', $major);
+
+        if (str_starts_with(strtolower($resolvedLocale), 'ar') && $this->currency === 'EGP') {
+            return sprintf('%s.%s ج.م', $formattedMajor, $minor);
+        }
+
+        return sprintf('%s.%s %s', $formattedMajor, $minor, $this->currency);
+    }
+
     public function __toString(): string
     {
         return $this->format();

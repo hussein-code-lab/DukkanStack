@@ -36,11 +36,27 @@ class StockItemResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Inventory';
-
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $navigationLabel = 'Stock Levels';
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('admin.nav.inventory');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.resources.stock.plural');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.stock.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.stock.plural');
+    }
 
     public static function canCreate(): bool
     {
@@ -61,13 +77,13 @@ class StockItemResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('Inventory Snapshot')
+                Section::make(__('admin.resources.stock.section'))
                     ->schema([
                         TextEntry::make('sku')
-                            ->label('SKU')
+                            ->label(__('admin.resources.stock.sku'))
                             ->copyable(),
                         TextEntry::make('available_quantity')
-                            ->label('Available Quantity')
+                            ->label(__('admin.resources.stock.available'))
                             ->badge()
                             ->color(static fn (int $state, StockItem $record): string => match (true) {
                                 $state === 0 => 'danger',
@@ -75,11 +91,11 @@ class StockItemResource extends Resource
                                 default => 'success',
                             }),
                         TextEntry::make('reserved_quantity')
-                            ->label('Reserved Quantity')
+                            ->label(__('admin.resources.stock.reserved'))
                             ->badge()
                             ->color('info'),
                         TextEntry::make('low_stock_threshold')
-                            ->label('Low-Stock Threshold'),
+                            ->label(__('admin.resources.stock.threshold')),
                     ])
                     ->columns(4),
             ]);
@@ -90,12 +106,12 @@ class StockItemResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('sku')
-                    ->label('SKU')
+                    ->label(__('admin.resources.stock.sku'))
                     ->searchable()
                     ->sortable()
                     ->copyable(),
                 TextColumn::make('available_quantity')
-                    ->label('Available')
+                    ->label(__('admin.resources.stock.available'))
                     ->numeric()
                     ->sortable()
                     ->badge()
@@ -105,20 +121,21 @@ class StockItemResource extends Resource
                         default => 'success',
                     }),
                 TextColumn::make('reserved_quantity')
-                    ->label('Reserved')
+                    ->label(__('admin.resources.stock.reserved'))
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('low_stock_threshold')
-                    ->label('Threshold')
+                    ->label(__('admin.resources.stock.threshold'))
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('updated_at')
+                    ->label(__('admin.resources.category.updated_at'))
                     ->dateTime()
                     ->sortable(),
             ])
             ->filters([
                 Filter::make('low_stock')
-                    ->label('Low or Out of Stock')
+                    ->label(__('admin.resources.stock.low_filter'))
                     ->query(static fn (Builder $query): Builder => $query->whereColumn('available_quantity', '<=', 'low_stock_threshold')),
             ])
             ->recordActions([
@@ -130,23 +147,23 @@ class StockItemResource extends Resource
     public static function makeRestockRowAction(): Action
     {
         return Action::make('restock')
-            ->label('Restock Inventory')
+            ->label(__('admin.resources.stock.restock_action'))
             ->icon(Heroicon::OutlinedPlusCircle)
             ->color('success')
             ->schema([
                 TextInput::make('quantity')
-                    ->label('Units to Add')
+                    ->label(__('admin.resources.stock.units_to_add'))
                     ->numeric()
                     ->integer()
                     ->minValue(1)
                     ->required(),
                 TextInput::make('reference_id')
-                    ->label('Purchase Order / Reference ID')
+                    ->label(__('admin.resources.stock.reference_id'))
                     ->default('ADMIN-RESTOCK')
                     ->required()
                     ->maxLength(100),
                 Textarea::make('notes')
-                    ->label('Audit Notes')
+                    ->label(__('admin.resources.stock.notes'))
                     ->maxLength(500),
             ])
             ->action(static function (StockItem $record, array $data): void {
@@ -167,8 +184,8 @@ class StockItemResource extends Resource
                 );
 
                 Notification::make()
-                    ->title("Restocked {$status->sku}")
-                    ->body("Available quantity is now {$status->availableQuantity} units.")
+                    ->title(__('admin.resources.stock.restocked_title', ['sku' => $status->sku]))
+                    ->body(__('admin.resources.stock.restocked_body', ['qty' => $status->availableQuantity]))
                     ->success()
                     ->send();
             });

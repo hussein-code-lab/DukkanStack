@@ -21,6 +21,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
@@ -36,9 +37,22 @@ class ProductResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Catalog';
-
     protected static ?int $navigationSort = 2;
+
+    public static function getNavigationGroup(): string|UnitEnum|null
+    {
+        return __('admin.nav.catalog');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.product.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.product.plural');
+    }
 
     /**
      * @return Builder<Product>
@@ -54,25 +68,33 @@ class ProductResource extends Resource
     {
         return $schema
             ->components([
-                Section::make('Product Information')
+                Section::make(__('admin.resources.product.section'))
                     ->schema([
                         Select::make('category_id')
-                            ->label('Category')
+                            ->label(__('admin.resources.product.category'))
                             ->relationship('category', 'name')
                             ->searchable()
                             ->preload()
                             ->required(),
                         TextInput::make('name')
+                            ->label(__('admin.resources.product.name'))
                             ->required()
                             ->maxLength(255),
                         TextInput::make('slug')
+                            ->label(__('admin.resources.product.slug'))
                             ->required()
                             ->maxLength(255)
                             ->unique(Product::class, 'slug', ignoreRecord: true),
                         Toggle::make('is_active')
-                            ->label('Active on Storefront')
+                            ->label(__('admin.resources.product.is_active'))
                             ->default(true),
+                        TextInput::make('image_url')
+                            ->label(__('admin.resources.product.image_url'))
+                            ->url()
+                            ->maxLength(500)
+                            ->columnSpanFull(),
                         Textarea::make('description')
+                            ->label(__('admin.resources.product.description'))
                             ->rows(4)
                             ->columnSpanFull(),
                     ])
@@ -84,30 +106,36 @@ class ProductResource extends Resource
     {
         return $table
             ->columns([
+                ImageColumn::make('image_url')
+                    ->label(__('admin.resources.product.image'))
+                    ->circular(),
                 TextColumn::make('name')
+                    ->label(__('admin.resources.product.name'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('slug')
+                    ->label(__('admin.resources.product.slug'))
                     ->searchable()
                     ->copyable(),
                 TextColumn::make('category.name')
-                    ->label('Category')
+                    ->label(__('admin.resources.product.category'))
                     ->sortable(),
                 TextColumn::make('variants_count')
-                    ->label('Variants')
+                    ->label(__('admin.resources.product.variants_count'))
                     ->numeric()
                     ->sortable(),
                 IconColumn::make('is_active')
-                    ->label('Active')
+                    ->label(__('admin.resources.product.is_active'))
                     ->boolean(),
                 TextColumn::make('created_at')
+                    ->label(__('admin.resources.product.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 TernaryFilter::make('is_active')
-                    ->label('Active Status'),
+                    ->label(__('admin.resources.product.active_filter')),
             ])
             ->recordActions([
                 EditAction::make(),

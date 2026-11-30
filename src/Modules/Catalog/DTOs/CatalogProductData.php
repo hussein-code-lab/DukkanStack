@@ -14,6 +14,7 @@ final readonly class CatalogProductData
         public string $name,
         public string $slug,
         public ?string $description,
+        public ?string $imageUrl,
         public CatalogCategoryData $category,
         public array $variants,
     ) {}
@@ -24,6 +25,7 @@ final readonly class CatalogProductData
      *     name: string,
      *     slug: string,
      *     description: string|null,
+     *     image_url: string|null,
      *     category: array{id: int, name: string, slug: string, parent_id: int|null},
      *     variants: list<array{
      *         id: int,
@@ -43,6 +45,7 @@ final readonly class CatalogProductData
             'name' => $this->name,
             'slug' => $this->slug,
             'description' => $this->description,
+            'image_url' => $this->imageUrl,
             'category' => $this->category->toArray(),
             'variants' => array_map(
                 static fn (CatalogVariantData $variant): array => $variant->toArray(),
@@ -57,6 +60,7 @@ final readonly class CatalogProductData
      *     name: string,
      *     slug: string,
      *     description: string|null,
+     *     image_url?: string|null,
      *     category: array{id: int, name: string, slug: string, parent_id: int|null},
      *     variants: list<array{
      *         id: int,
@@ -76,6 +80,7 @@ final readonly class CatalogProductData
             name: $data['name'],
             slug: $data['slug'],
             description: $data['description'],
+            imageUrl: $data['image_url'] ?? null,
             category: CatalogCategoryData::fromArray($data['category']),
             variants: array_map(
                 static fn (array $variant): CatalogVariantData => CatalogVariantData::fromArray($variant),

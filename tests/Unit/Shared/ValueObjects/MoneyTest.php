@@ -156,3 +156,12 @@ test('serializes cleanly to JSON with amount, currency, and formatted representa
         'formatted' => '259.99 EGP',
     ]);
 });
+
+test('formats localized currency symbols cleanly for Arabic and English UI contexts', function (): void {
+    $egp = new Money(123456, 'EGP');
+    $usd = new Money(123456, 'USD');
+
+    expect($egp->formatLocalized('ar'))->toBe('1,234.56 ج.م')
+        ->and($egp->formatLocalized('en'))->toBe('1,234.56 EGP')
+        ->and($usd->formatLocalized('ar'))->toBe('1,234.56 USD');
+});

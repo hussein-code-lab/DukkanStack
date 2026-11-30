@@ -11,6 +11,7 @@ use DukkanStack\Modules\Inventory\Contracts\InventoryContract;
 use DukkanStack\Modules\Inventory\Models\StockMovement;
 use DukkanStack\Modules\Order\Contracts\OrderContract;
 use DukkanStack\Modules\Order\Enums\OrderStatus;
+use DukkanStack\Modules\Order\Models\Order;
 use DukkanStack\Modules\Order\Notifications\OrderPlacedNotification;
 use DukkanStack\Modules\Payment\Notifications\PaymentReceiptNotification;
 use DukkanStack\Modules\Payment\Strategies\FawaterakGatewayStrategy;
@@ -29,6 +30,7 @@ test('completes full end-to-end storefront journey across Catalog, Cart, Order, 
         'variants' => ProductVariant::query()->count(),
         'movements' => StockMovement::query()->count(),
         'coupons' => Coupon::query()->count(),
+        'orders' => Order::query()->count(),
     ];
 
     $this->seed(DukkanStackDemoSeeder::class);
@@ -38,17 +40,20 @@ test('completes full end-to-end storefront journey across Catalog, Cart, Order, 
         'variants' => ProductVariant::query()->count(),
         'movements' => StockMovement::query()->count(),
         'coupons' => Coupon::query()->count(),
+        'orders' => Order::query()->count(),
     ])->toBe($initialCounts);
 
     // 1. Browse & filter Catalog via GET /api/v1/products
     $catalogResponse = $this->getJson('/api/v1/products?category_slug=electronics&in_stock=true');
     $catalogResponse->assertOk()
-        ->assertJsonCount(2, 'data');
+        ->assertJsonCount(4, 'data');
 
-    $this->getJson('/api/v1/products/cairo-anc-wireless-headphones')
+    $productDetail = $this->getJson('/api/v1/products/cairo-anc-wireless-headphones')
         ->assertOk()
         ->assertJsonPath('data.variants.0.sku', 'ELEC-ANC-BLK')
         ->assertJsonPath('data.variants.0.price.amount', 649900);
+
+    expect($productDetail->json('data.image_url'))->toBeString()->toContain('images.unsplash.com');
 
     // 2. Add 2x ELEC-ANC-BLK (2 * 6,499.00 = 12,998.00 EGP) to guest cart & apply WELCOME10 (10% off)
     $guestHeaders = ['X-Cart-Token' => 'e2e-customer-session-001'];

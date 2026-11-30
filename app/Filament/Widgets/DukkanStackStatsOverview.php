@@ -39,19 +39,19 @@ class DukkanStackStatsOverview extends StatsOverviewWidget
             ->whereColumn('available_quantity', '<=', 'low_stock_threshold')
             ->count();
 
-        $formattedRevenue = (new Money(max(0, $revenueMinorUnits), 'EGP'))->format();
+        $formattedRevenue = (new Money(max(0, $revenueMinorUnits), 'EGP'))->formatLocalized();
 
         return [
-            Stat::make('Total Revenue', $formattedRevenue)
-                ->description('Confirmed & fulfilled orders')
+            Stat::make(__('admin.stats.total_revenue'), $formattedRevenue)
+                ->description(__('admin.stats.total_revenue_desc'))
                 ->color('success'),
 
-            Stat::make('Active Orders', (string) $activeOrdersCount)
-                ->description('Pending, paid, processing, or in transit')
+            Stat::make(__('admin.stats.active_orders'), (string) $activeOrdersCount)
+                ->description(__('admin.stats.active_orders_desc'))
                 ->color('primary'),
 
-            Stat::make('Low-Stock SKUs', (string) $lowStockCount)
-                ->description($lowStockCount > 0 ? 'Replenishment needed' : 'All SKUs healthy')
+            Stat::make(__('admin.stats.low_stock_skus'), (string) $lowStockCount)
+                ->description($lowStockCount > 0 ? __('admin.stats.low_stock_alert') : __('admin.stats.low_stock_healthy'))
                 ->color($lowStockCount > 0 ? 'danger' : 'success'),
         ];
     }

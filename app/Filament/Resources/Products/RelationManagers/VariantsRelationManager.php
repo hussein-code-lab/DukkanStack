@@ -14,27 +14,32 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class VariantsRelationManager extends RelationManager
 {
     protected static string $relationship = 'variants';
 
-    protected static ?string $title = 'Product Variants';
+    public static function getTitle(Model $ownerRecord, string $pageClass): string
+    {
+        return __('admin.resources.product.variants_title');
+    }
 
     public function form(Schema $schema): Schema
     {
         return $schema
             ->components([
                 TextInput::make('sku')
-                    ->label('SKU')
+                    ->label(__('admin.resources.product.sku'))
                     ->required()
                     ->maxLength(100)
                     ->unique(ProductVariant::class, 'sku', ignoreRecord: true),
                 TextInput::make('name')
+                    ->label(__('admin.resources.product.variant_name'))
                     ->required()
                     ->maxLength(255),
                 TextInput::make('price_amount')
-                    ->label('Price (Major Units, e.g. 249.50)')
+                    ->label(__('admin.resources.product.price_major'))
                     ->numeric()
                     ->minValue(0)
                     ->step('0.01')
@@ -46,12 +51,13 @@ class VariantsRelationManager extends RelationManager
                         ? max(0, (int) round(((float) $state) * 100, 0, PHP_ROUND_HALF_UP))
                         : 0),
                 TextInput::make('currency')
+                    ->label(__('admin.resources.product.currency'))
                     ->default('EGP')
                     ->required()
                     ->minLength(3)
                     ->maxLength(3),
                 KeyValue::make('attributes')
-                    ->label('Variant Attributes')
+                    ->label(__('admin.resources.product.attributes'))
                     ->columnSpanFull(),
             ]);
     }
@@ -62,15 +68,16 @@ class VariantsRelationManager extends RelationManager
             ->recordTitleAttribute('sku')
             ->columns([
                 TextColumn::make('sku')
-                    ->label('SKU')
+                    ->label(__('admin.resources.product.sku'))
                     ->searchable()
                     ->sortable()
                     ->copyable(),
                 TextColumn::make('name')
+                    ->label(__('admin.resources.product.variant_name'))
                     ->searchable(),
                 TextColumn::make('price_amount')
-                    ->label('Price')
-                    ->formatStateUsing(static fn (int $state, ProductVariant $record): string => $record->price()->format())
+                    ->label(__('admin.resources.product.price'))
+                    ->formatStateUsing(static fn (int $state, ProductVariant $record): string => $record->price()->formatLocalized())
                     ->sortable(),
             ])
             ->headerActions([

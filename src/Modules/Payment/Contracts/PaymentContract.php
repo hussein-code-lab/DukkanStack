@@ -6,6 +6,7 @@ namespace DukkanStack\Modules\Payment\Contracts;
 
 use DukkanStack\Modules\Payment\DTOs\InitiatePaymentDTO;
 use DukkanStack\Modules\Payment\DTOs\PaymentDTO;
+use DukkanStack\Modules\Payment\DTOs\WebhookResultDTO;
 
 interface PaymentContract
 {
@@ -18,4 +19,9 @@ interface PaymentContract
      * Retrieve the latest payment snapshot for an order UUID.
      */
     public function findLatestByOrderId(string $orderId): ?PaymentDTO;
+
+    /**
+     * Construct and process a real HMAC-SHA256 signed Fawaterak paid webhook for demo checkout verification.
+     */
+    public function simulateFawaterakWebhookPayment(string $orderId): WebhookResultDTO;
 }

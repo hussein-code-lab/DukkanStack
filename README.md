@@ -12,7 +12,8 @@
 | **Primary Data & Caching** | MySQL 8.4 (InnoDB row-level `FOR UPDATE` locking), Redis (Tag-based cache & queues) |
 | **Static Analysis & Style** | Larastan / PHPStan **Level 8** (`0` errors), Laravel Pint (`declare_strict_types`) |
 | **Testing & Architecture** | Pest 5 (Unit, Feature, E2E, Livewire, and automated `arch()` boundary suites) |
-| **Admin Operations UI** | FilamentPHP v5 (`/admin` — thin Contract-driven operations console) |
+| **Web Storefront UI** | Blade + Tailwind CSS v4 + Alpine.js (`/` — Arabic-first RTL/LTR toggle, Cairo & Instrument Sans, DTO-driven) |
+| **Admin Operations UI** | FilamentPHP v5 (`/admin` — localized `ar`/`en` Contract-driven operations console) |
 | **API Specification** | Scramble OpenAPI 3.1 (`/docs/api` & `/docs/api.json`) |
 
 ---
@@ -123,6 +124,19 @@ sequenceDiagram
   - Incoming webhooks verify `X-Webhook-Signature` via constant-time `hash_equals()` HMAC-SHA256 and persist unique `event_id` records inside `payment_webhook_logs` under `lockForUpdate()`, guaranteeing duplicate webhook deliveries never double-deduct stock or re-fire domain events.
 - **Transactional Event Consistency:** All domain events (`OrderPlaced`, `OrderPaid`, `OrderCancelled`, `PaymentSucceeded`, `PaymentFailed`, `ShipmentDispatched`, `LowStockReached`, `StockDepleted`) implement `ShouldDispatchAfterCommit`, ensuring rolled-back transactions never leak side effects.
 - **Zero N+1 Guarantee:** `Model::preventLazyLoading(! app()->isProduction())` is enabled globally, and cross-module reads (`getVariantsBySkus()`, `getStockStatuses()`) operate in bounded batch queries.
+
+---
+
+## Customer Web Storefront (`/`)
+
+DukkanStack ships a responsive, minimalist **Blade + Tailwind CSS v4 + Alpine.js** storefront in `app/Http/Controllers/Storefront/` and `resources/views/storefront/`:
+- **Zero Model Leakage:** Enforced by `ArchTest.php` (`App\Http\Controllers\Storefront` never imports Eloquent `Models`, `DB`, or internal module `Actions`—consuming exclusively `FilterProductsQuery`, `GetProductBySlugQuery`, and Public Contracts).
+- **Arabic-First RTL & Bilingual Switcher (`POST /locale/{locale}`):** Defaults to `'ar'` (`dir="rtl"`, Google Font **Cairo**, `ج.م` via `Money::formatLocalized()`) with instant session-persisted switching to `'en'` (`dir="ltr"`, **Instrument Sans**, `EGP`) synchronized across both `/` and `/admin`.
+- **Interactive Features:**
+  - `/` & `/products`: Editorial home showcase + sidebar filtering by department, EGP price bounds, keyword/SKU search, product imagery with graceful Alpine fallback, and live `in_stock` toggle.
+  - `/products/{slug}`: Instant **Alpine.js** variant switcher dynamically updating SKU, formatted `Money` price, attribute pills, and stock count without page reloads.
+  - `/cart` & Slide-Over Bag Drawer: RTL/LTR-aware session-persisted guest/user cart with free-shipping progress bar, coupon redemption (`WELCOME10`, `SAVE50`), and full 4-stage Pricing Pipeline breakdown.
+  - `/checkout` & `/orders/{id}`: Validated Egyptian address checkout (`cod` or `fawaterak`), visual **Order State Machine** timeline, 1-click **"Complete Demo Payment"** button executing a real HMAC-SHA256 signed Fawaterak webhook, and state-validated order cancellation.
 
 ---
 
