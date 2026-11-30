@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace DukkanStack\Modules\Inventory\Exceptions;
 
 use DomainException;
+use Illuminate\Contracts\Debug\ShouldntReport;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
-class InsufficientStockException extends DomainException
+class InsufficientStockException extends DomainException implements ShouldntReport
 {
     public function __construct(
         public readonly string $sku,
@@ -31,5 +34,13 @@ class InsufficientStockException extends DomainException
             'requested_quantity' => $this->requestedQuantity,
             'available_quantity' => $this->availableQuantity,
         ];
+    }
+
+    public function render(Request $request): JsonResponse
+    {
+        return response()->json([
+            'message' => $this->getMessage(),
+            ...$this->context(),
+        ], 422);
     }
 }

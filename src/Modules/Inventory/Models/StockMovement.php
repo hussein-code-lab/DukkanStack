@@ -13,7 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class StockMovement extends Model
 {
     /**
-     * @return array<string, string>
+     * @return array{
+     *     type: 'DukkanStack\Modules\Inventory\Enums\StockMovementType',
+     *     quantity: 'integer'
+     * }
      */
     protected function casts(): array
     {

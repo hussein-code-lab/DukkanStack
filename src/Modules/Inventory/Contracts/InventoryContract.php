@@ -62,4 +62,15 @@ interface InventoryContract
         string $referenceType = 'order',
         ?string $notes = null,
     ): StockStatusDTO;
+
+    /**
+     * Atomically replenish available stock for a SKU.
+     */
+    public function restockStock(
+        string $sku,
+        int $quantity,
+        string $referenceId,
+        string $referenceType = 'restock',
+        ?string $notes = null,
+    ): StockStatusDTO;
 }

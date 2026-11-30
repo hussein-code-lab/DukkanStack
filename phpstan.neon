@@ -14,5 +14,7 @@ parameters:
         - database/migrations
         - src/Modules/Catalog/Database/Migrations
         - src/Modules/Inventory/Database/Migrations
+        - src/Modules/Cart/Database/Migrations
+        - src/Modules/Order/Database/Migrations
 
     level: 8

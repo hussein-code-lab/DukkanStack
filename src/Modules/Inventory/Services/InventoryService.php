@@ -7,6 +7,7 @@ namespace DukkanStack\Modules\Inventory\Services;
 use DukkanStack\Modules\Inventory\Actions\DeductStockAction;
 use DukkanStack\Modules\Inventory\Actions\ReleaseStockAction;
 use DukkanStack\Modules\Inventory\Actions\ReserveStockAction;
+use DukkanStack\Modules\Inventory\Actions\RestockAction;
 use DukkanStack\Modules\Inventory\Contracts\InventoryContract;
 use DukkanStack\Modules\Inventory\DTOs\StockStatusDTO;
 use DukkanStack\Modules\Inventory\Models\StockItem;
@@ -17,6 +18,7 @@ final readonly class InventoryService implements InventoryContract
         private ReserveStockAction $reserveStockAction,
         private ReleaseStockAction $releaseStockAction,
         private DeductStockAction $deductStockAction,
+        private RestockAction $restockAction,
     ) {}
 
     public function getStockStatus(string $sku): StockStatusDTO
@@ -133,6 +135,22 @@ final readonly class InventoryService implements InventoryContract
             quantity: $quantity,
             referenceId: $referenceId,
             fromReservation: $fromReservation,
+            referenceType: $referenceType,
+            notes: $notes,
+        );
+    }
+
+    public function restockStock(
+        string $sku,
+        int $quantity,
+        string $referenceId,
+        string $referenceType = 'restock',
+        ?string $notes = null,
+    ): StockStatusDTO {
+        return $this->restockAction->handle(
+            sku: $sku,
+            quantity: $quantity,
+            referenceId: $referenceId,
             referenceType: $referenceType,
             notes: $notes,
         );
