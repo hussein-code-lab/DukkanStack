@@ -11,7 +11,8 @@
 | **Runtime & Framework** | PHP 8.4 (`declare(strict_types=1);`), Laravel 13 |
 | **Primary Data & Caching** | MySQL 8.4 (InnoDB row-level `FOR UPDATE` locking), Redis (Tag-based cache & queues) |
 | **Static Analysis & Style** | Larastan / PHPStan **Level 8** (`0` errors), Laravel Pint (`declare_strict_types`) |
-| **Testing & Architecture** | Pest 5 (Unit, Feature, E2E, and automated `arch()` boundary suites) |
+| **Testing & Architecture** | Pest 5 (Unit, Feature, E2E, Livewire, and automated `arch()` boundary suites) |
+| **Admin Operations UI** | FilamentPHP v5 (`/admin` — thin Contract-driven operations console) |
 | **API Specification** | Scramble OpenAPI 3.1 (`/docs/api` & `/docs/api.json`) |
 
 ---
@@ -122,6 +123,19 @@ sequenceDiagram
   - Incoming webhooks verify `X-Webhook-Signature` via constant-time `hash_equals()` HMAC-SHA256 and persist unique `event_id` records inside `payment_webhook_logs` under `lockForUpdate()`, guaranteeing duplicate webhook deliveries never double-deduct stock or re-fire domain events.
 - **Transactional Event Consistency:** All domain events (`OrderPlaced`, `OrderPaid`, `OrderCancelled`, `PaymentSucceeded`, `PaymentFailed`, `ShipmentDispatched`, `LowStockReached`, `StockDepleted`) implement `ShouldDispatchAfterCommit`, ensuring rolled-back transactions never leak side effects.
 - **Zero N+1 Guarantee:** `Model::preventLazyLoading(! app()->isProduction())` is enabled globally, and cross-module reads (`getVariantsBySkus()`, `getStockStatuses()`) operate in bounded batch queries.
+
+---
+
+## Admin Operations Panel (`/admin`)
+
+DukkanStack includes a **FilamentPHP v5** Admin Operations Panel mounted at `/admin` inside `app/Filament/`, strictly decoupled from domain internals:
+- **Zero Direct State/Stock Mutations:** Enforced by `ArchTest.php` (`App\Filament` is forbidden from importing internal module `Actions` namespaces). All stock replenishments, order transitions, cancellations, and shipment dispatches execute exclusively through `InventoryContract`, `OrderContract`, and `ShippingContract`.
+- **Navigation Groups:**
+  - **Catalog:** `CategoryResource` and `ProductResource` (+ `VariantsRelationManager` converting decimal EGP inputs cleanly to/from integer piasters while preserving Redis `CatalogCacheObserver` invalidation).
+  - **Inventory:** `StockItemResource` (+ read-only `StockMovementsRelationManager` audit log and transactional **"Restock Inventory"** modal action).
+  - **Sales & Fulfillment:** `OrderResource` (+ read-only `OrderItemsRelationManager` and state-machine-gated **"Mark Processing"**, **"Dispatch Shipment"** via Bosta/Aramex, **"Mark Delivered"**, and **"Cancel Order"** actions).
+- **Dashboard KPIs:** `DukkanStackStatsOverview` displaying `Money`-formatted Total Revenue, Active Orders, and Low-Stock SKUs.
+- **Demo Admin Login (after `php artisan db:seed`):** `admin@dukkanstack.test` / `password`
 
 ---
 

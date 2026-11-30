@@ -30,3 +30,9 @@ Follow **Modular Monolith** architecture, **SOLID principles**, and strict **Des
 - **Plan First:** Before modifying or creating files for any feature, output a brief Implementation Plan listing affected modules, patterns used, and edge cases. Wait for approval if architectural decisions are involved.
 - **Strict Typing:** Every PHP file MUST start with `<?php declare(strict_types=1);`.
 - **Testing:** Every new Action, Strategy, or State transition MUST include Pest/PHPUnit tests covering happy paths, edge cases, and concurrency/validation failures. Run `php artisan test` and `./vendor/bin/phpstan analyse` after implementation.
+
+# 6. Storefront (Blade + Tailwind CSS + Alpine.js) Architecture Rules
+- All customer-facing web routes live in `routes/web.php` pointing to thin controllers in `app/Http/Controllers/Storefront/`.
+- **Zero Model Leakage:** Storefront Controllers and Blade views (`resources/views/storefront/`) MUST NEVER import or query Eloquent Models directly. They must consume only Query Objects and Public Module Contracts (`CatalogReadContract`, `CartContract`, `OrderContract`, `PaymentContract`) receiving immutable DTOs.
+- **Component-Driven UI:** Build reusable Blade components under `resources/views/components/storefront/` (`layout`, `navbar`, `product-card`, `cart-drawer`, `order-timeline`, `toast`).
+- **Design Standards:** Clean, modern e-commerce aesthetic using Tailwind CSS and lightweight Alpine.js for interactive variant selection, slide-over cart drawer, and instant feedback states. Support responsive mobile-first layouts and clean empty/error states.

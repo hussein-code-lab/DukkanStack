@@ -14,6 +14,16 @@ arch('shared kernel never depends on domain modules')
     ->expect('DukkanStack\Shared')
     ->not->toUse('DukkanStack\Modules');
 
+arch('Filament admin layer never bypasses contracts to call internal module write actions')
+    ->expect('App\Filament')
+    ->not->toUse([
+        'DukkanStack\Modules\Inventory\Actions',
+        'DukkanStack\Modules\Order\Actions',
+        'DukkanStack\Modules\Shipping\Actions',
+        'DukkanStack\Modules\Payment\Actions',
+        'DukkanStack\Modules\Cart\Actions',
+    ]);
+
 $modules = [
     'Identity',
     'Catalog',

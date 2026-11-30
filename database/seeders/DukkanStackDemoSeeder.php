@@ -22,10 +22,20 @@ class DukkanStackDemoSeeder extends Seeder
     public function run(): void
     {
         User::query()->updateOrCreate(
+            ['email' => 'admin@dukkanstack.test'],
+            [
+                'name' => 'DukkanStack Operations Admin',
+                'password' => Hash::make('password'),
+                'is_admin' => true,
+            ],
+        );
+
+        User::query()->updateOrCreate(
             ['email' => 'demo@dukkanstack.com'],
             [
                 'name' => 'DukkanStack Demo Customer',
                 'password' => Hash::make('password'),
+                'is_admin' => false,
             ],
         );
 

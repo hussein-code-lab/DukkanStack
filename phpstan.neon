@@ -13,6 +13,7 @@ parameters:
 
     databaseMigrationsPath:
         - database/migrations
+        - src/Modules/Identity/Database/Migrations
         - src/Modules/Catalog/Database/Migrations
         - src/Modules/Inventory/Database/Migrations
         - src/Modules/Cart/Database/Migrations
