@@ -1,5 +1,13 @@
 # DukkanStack — High-Scale Modular Monolith E-Commerce Backend
 
+# DukkanStack
+
+[![DukkanStack CI](https://github.com/hussein-code-lab/DukkanStack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hussein-code-lab/DukkanStack/actions/workflows/ci.yml)
+![PHP 8.4](https://img.shields.io/badge/PHP-8.4-777BB4?style=flat&logo=php&logoColor=white)
+![Laravel 13](https://img.shields.io/badge/Laravel-13-FF2D20?style=flat&logo=laravel&logoColor=white)
+![PHPStan Level 8](https://img.shields.io/badge/PHPStan-Level%208-2B3137?style=flat)
+![Tests 157 Passing](https://img.shields.io/badge/Pest%20Tests-157%20Passing-10B981?style=flat)
+
 **DukkanStack** is a production-grade, modular monolith e-commerce backend built on **PHP 8.4**, **Laravel 13**, **MySQL 8.4**, and **Redis**. It is engineered around strict module boundaries, SOLID principles, concurrency-safe row locking, integer minor-unit financial arithmetic, idempotent payment webhooks, and automated architecture tests.
 
 ---
