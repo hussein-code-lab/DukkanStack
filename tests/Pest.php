@@ -9,7 +9,7 @@ pest()->extend(TestCase::class)
     ->in('Feature');
 
 pest()->use(RefreshDatabase::class)
-    ->in('Feature/Modules');
+    ->in('Feature/Modules', 'Feature/E2E');
 
 expect()->extend('toBeOne', function () {
     return $this->toBe(1);

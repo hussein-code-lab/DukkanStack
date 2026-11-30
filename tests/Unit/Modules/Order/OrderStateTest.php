@@ -30,6 +30,7 @@ test('permits every valid order lifecycle transition', function (OrderStatus $fr
     expect($nextState->status())->toBe($to);
 })->with([
     'Pending -> Paid' => [OrderStatus::Pending, OrderStatus::Paid],
+    'Pending -> Processing (COD)' => [OrderStatus::Pending, OrderStatus::Processing],
     'Pending -> Cancelled' => [OrderStatus::Pending, OrderStatus::Cancelled],
     'Paid -> Processing' => [OrderStatus::Paid, OrderStatus::Processing],
     'Paid -> Cancelled' => [OrderStatus::Paid, OrderStatus::Cancelled],
@@ -54,7 +55,7 @@ test('supports explicit convenience transition methods on OrderState', function 
 function invalidTransitionPairs(): array
 {
     $allowedMap = [
-        OrderStatus::Pending->value => [OrderStatus::Paid, OrderStatus::Cancelled],
+        OrderStatus::Pending->value => [OrderStatus::Paid, OrderStatus::Processing, OrderStatus::Cancelled],
         OrderStatus::Paid->value => [OrderStatus::Processing, OrderStatus::Cancelled],
         OrderStatus::Processing->value => [OrderStatus::Shipped],
         OrderStatus::Shipped->value => [OrderStatus::Delivered],

@@ -48,6 +48,8 @@ final readonly class TransitionOrderStatusAction
             if ($targetStatus === OrderStatus::Paid) {
                 $order->paid_at = $now;
                 $order->payment_reference = $paymentReference;
+            } elseif ($targetStatus === OrderStatus::Processing && $paymentReference !== null) {
+                $order->payment_reference = $paymentReference;
             } elseif ($targetStatus === OrderStatus::Shipped) {
                 $order->shipped_at = $now;
             } elseif ($targetStatus === OrderStatus::Delivered) {
@@ -66,7 +68,10 @@ final readonly class TransitionOrderStatusAction
                 static fn (OrderItem $a, OrderItem $b): int => $a->sku <=> $b->sku,
             );
 
-            if ($previousStatus === OrderStatus::Pending && $targetStatus === OrderStatus::Paid) {
+            if (
+                $previousStatus === OrderStatus::Pending
+                && ($targetStatus === OrderStatus::Paid || $targetStatus === OrderStatus::Processing)
+            ) {
                 foreach ($sortedItems as $item) {
                     $this->inventory->deductStock(
                         sku: $item->sku,
@@ -74,7 +79,9 @@ final readonly class TransitionOrderStatusAction
                         referenceId: $order->order_number,
                         fromReservation: true,
                         referenceType: 'order',
-                        notes: 'Order payment confirmed',
+                        notes: $targetStatus === OrderStatus::Paid
+                            ? 'Order payment confirmed'
+                            : 'Cash on delivery order confirmed for fulfillment',
                     );
                 }
             } elseif ($previousStatus === OrderStatus::Pending && $targetStatus === OrderStatus::Cancelled) {

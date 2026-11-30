@@ -35,6 +35,15 @@ final readonly class OrderService implements OrderContract
         );
     }
 
+    public function markOrderProcessingForCod(string $orderId, string $paymentReference): OrderDTO
+    {
+        return $this->transitionStatusAction->handle(
+            orderId: $orderId,
+            targetStatus: OrderStatus::Processing,
+            paymentReference: $paymentReference,
+        );
+    }
+
     public function cancelOrder(string $orderId, string $reason): OrderDTO
     {
         return $this->transitionStatusAction->handle(

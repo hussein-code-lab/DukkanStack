@@ -37,4 +37,13 @@ return [
         ],
     ],
 
+    'fawaterak' => [
+        'base_url' => env('FAWATERAK_BASE_URL', 'https://app.fawaterk.com/pay'),
+        'webhook_secret' => env('FAWATERAK_WEBHOOK_SECRET', 'dukkanstack-fawaterak-secret'),
+    ],
+
+    'warehouse' => [
+        'alert_email' => env('WAREHOUSE_ALERT_EMAIL', 'warehouse@dukkanstack.com'),
+    ],
+
 ];

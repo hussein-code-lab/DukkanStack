@@ -20,6 +20,7 @@ final readonly class PendingOrderState extends OrderState
     {
         return [
             OrderStatus::Paid,
+            OrderStatus::Processing,
             OrderStatus::Cancelled,
         ];
     }

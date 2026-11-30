@@ -8,6 +8,7 @@ parameters:
         - src/
         - bootstrap/providers.php
         - config/
+        - database/seeders/
         - routes/
 
     databaseMigrationsPath:
@@ -16,5 +17,7 @@ parameters:
         - src/Modules/Inventory/Database/Migrations
         - src/Modules/Cart/Database/Migrations
         - src/Modules/Order/Database/Migrations
+        - src/Modules/Payment/Database/Migrations
+        - src/Modules/Shipping/Database/Migrations
 
     level: 8

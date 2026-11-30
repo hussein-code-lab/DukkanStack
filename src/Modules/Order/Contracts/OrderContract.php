@@ -20,6 +20,11 @@ interface OrderContract
     public function markOrderAsPaid(string $orderId, string $paymentReference): OrderDTO;
 
     /**
+     * Mark a pending Cash-on-Delivery order as Processing and fulfill its reserved stock.
+     */
+    public function markOrderProcessingForCod(string $orderId, string $paymentReference): OrderDTO;
+
+    /**
      * Cancel an eligible order and release or replenish its inventory.
      */
     public function cancelOrder(string $orderId, string $reason): OrderDTO;
