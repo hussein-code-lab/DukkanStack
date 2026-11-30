@@ -10,6 +10,21 @@ use Illuminate\Support\ServiceProvider;
 class ModuleServiceProvider extends ServiceProvider
 {
     /**
+     * Register module-specific service providers automatically.
+     */
+    public function register(): void
+    {
+        foreach ($this->discoverModuleDirectories() as $moduleDirectory) {
+            $moduleName = basename($moduleDirectory);
+            $providerClass = "DukkanStack\\Modules\\{$moduleName}\\Providers\\{$moduleName}ServiceProvider";
+
+            if (class_exists($providerClass) && is_subclass_of($providerClass, ServiceProvider::class)) {
+                $this->app->register($providerClass);
+            }
+        }
+    }
+
+    /**
      * Bootstrap modular migrations and API v1 routes.
      */
     public function boot(): void

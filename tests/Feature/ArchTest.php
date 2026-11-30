@@ -24,6 +24,14 @@ $modules = [
     'Shipping',
 ];
 
+$allModelNamespaces = [
+    'App\Models',
+    ...array_map(
+        static fn (string $module): string => "DukkanStack\\Modules\\{$module}\\Models",
+        $modules,
+    ),
+];
+
 foreach ($modules as $module) {
     $otherModuleModelNamespaces = array_values(array_map(
         static fn (string $other): string => "DukkanStack\\Modules\\{$other}\\Models",
@@ -33,4 +41,12 @@ foreach ($modules as $module) {
     arch("{$module} module does not directly import Eloquent models from other modules")
         ->expect("DukkanStack\\Modules\\{$module}")
         ->not->toUse($otherModuleModelNamespaces);
+
+    arch("{$module} controllers stay ultra-thin and never import Eloquent models or DB facade")
+        ->expect("DukkanStack\\Modules\\{$module}\\Http\\Controllers")
+        ->not->toUse([
+            ...$allModelNamespaces,
+            'Illuminate\Database\Eloquent\Model',
+            'Illuminate\Support\Facades\DB',
+        ]);
 }
